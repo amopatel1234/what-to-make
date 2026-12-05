@@ -21,7 +21,10 @@ def export_screenshots(results: Path, output: Path) -> None:
             for test in json.loads((exported / "manifest.json").read_text()):
                 for attachment in test["attachments"]:
                     name = attachment.get("suggestedHumanReadableName", "")
-                    match = re.fullmatch(r"ui-screenshot-([a-z0-9-]+)(?:\.png)?", name)
+                    # Xcode can append the attachment index and UUID before the extension.
+                    stem = Path(name).stem
+                    stem = re.sub(r"_[0-9]+_[0-9a-fA-F-]+$", "", stem)
+                    match = re.fullmatch(r"ui-screenshot-([a-z0-9-]+)", stem)
                     source = exported / attachment["exportedFileName"]
                     if not match or source.suffix.lower() != ".png":
                         continue
