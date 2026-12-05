@@ -28,6 +28,7 @@ final class WeeklyMenuUITests: XCTestCase {
         }
         XCTAssertTrue(generate.isEnabled)
         reveal(generate, in: app)
+        captureScreenshot("weekly-menu-before", of: app)
         generate.tap()
 
         let monday = app.staticTexts["menuItem_Mon"]
@@ -36,6 +37,7 @@ final class WeeklyMenuUITests: XCTestCase {
         XCTAssertEqual(monday.label, "UI Recipe 1")
         XCTAssertTrue(wednesday.waitForExistence(timeout: 5))
         XCTAssertEqual(wednesday.label, "UI Recipe 2")
+        captureScreenshot("weekly-menu-after", of: app)
         for day in ["Tue", "Thu", "Fri", "Sat", "Sun"] {
             XCTAssertFalse(app.staticTexts["menuItem_\(day)"].exists)
         }
