@@ -18,11 +18,31 @@ struct WeeklyMenuApp: App {
     static let modelContainerDependencyKey = "ModelContainer"
 
     private let modelContainer: ModelContainer
+    private let defaults: UserDefaults
+
+    /// Explicit opt-in; Release builds always use production storage and randomness.
+    static var isUITesting: Bool {
+#if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-ui-tests-seeded")
+#else
+        false
+#endif
+    }
 
     init() {
-        DaySelectionStorage.registerDefaults()
+        if Self.isUITesting {
+            // A fresh suite per process avoids touching the installed app's preferences.
+            defaults = UserDefaults(suiteName: "ForkPlan.UITests.\(UUID().uuidString)")!
+            defaults.register(defaults: [
+                AppStorageKey.selectedDays.rawValue: DaySelectionStorage.defaultValue,
+                AppStorageKey.dayDietConstraints.rawValue: DayDietConstraintStorage.defaultValue
+            ])
+        } else {
+            defaults = .standard
+            DaySelectionStorage.registerDefaults()
+        }
 
-        if Self.isRunningUnderTests {
+        if Self.isRunningUnderTests || Self.isUITesting {
             do {
                 modelContainer = try ForkPlanModelContainer.makeInMemory()
             } catch {
@@ -30,6 +50,17 @@ struct WeeklyMenuApp: App {
             }
         } else {
             modelContainer = ForkPlanModelContainer.shared
+        }
+
+        if Self.isUITesting {
+            do {
+                for index in 1...7 {
+                    modelContainer.mainContext.insert(Recipe(name: "UI Recipe \(index)"))
+                }
+                try modelContainer.mainContext.save()
+            } catch {
+                fatalError("Failed to seed UI test recipes: \(error)")
+            }
         }
 
         let container = modelContainer
@@ -47,7 +78,9 @@ struct WeeklyMenuApp: App {
         WindowGroup {
             RootTabsView()
                 .fpAppTheme()
+                .defaultAppStorage(defaults)
         }
         .modelContainer(modelContainer)
     }
 }
+

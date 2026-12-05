@@ -12,7 +12,7 @@ on:
       lane:
         description: Validation to run on the selected branch
         type: choice
-        options: [buildForTesting, runUnitTests, validateRelease]
+        options: [buildForTesting, runUnitTests, runUITests, validateRelease]
         default: buildForTesting
 
 permissions:
@@ -65,7 +65,7 @@ jobs:
         run: |
           set -o pipefail
           case "$VALIDATION_LANE" in
-            buildForTesting|runUnitTests|validateRelease) ;;
+            buildForTesting|runUnitTests|runUITests|validateRelease) ;;
             *) echo "Unsupported validation lane: $VALIDATION_LANE"; exit 1 ;;
           esac
           bundle exec fastlane --version >> fastlane/test_output/environment.txt
@@ -112,3 +112,4 @@ jobs:
           path: fastlane/test_output/
           if-no-files-found: warn
           retention-days: 1
+

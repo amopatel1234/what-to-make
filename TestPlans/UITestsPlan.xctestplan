@@ -1,0 +1,26 @@
+{
+  "configurations": [
+    {
+      "id": "3BFAED79-0A89-4ECD-AACE-F329E6EADAD8",
+      "name": "Configuration 1",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "maximumParallelTestCount": 1,
+    "testTimeoutsEnabled": true,
+    "testExecutionOrdering": "lexical",
+    "appLanguage": "en",
+    "appRegion": "US"
+  },
+  "testTargets": [
+    {
+      "target": {
+        "containerPath": "container:whattomake.xcodeproj",
+        "identifier": "A10000000000000000000001",
+        "name": "whattomakeUITests"
+      }
+    }
+  ],
+  "version": 1
+}

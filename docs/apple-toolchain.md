@@ -158,3 +158,6 @@ signing, provisioning, App Store Connect credentials or upload permissions.
 Snapshot recording may legitimately produce identical PNGs. After the separate
 recording-disabled comparison succeeds, this no-change case is successful and
 creates no baseline commit. Differing images still require visual inspection.
+
+
+UI end-to-end validation: `bundle exec fastlane runUITests` uses `UITestsPlan`. Dispatch Apple validation with `lane=runUITests` on the feature branch, inspect the tested SHA and result bundle, and fix failures before claiming UI validation. Continue to run `runUnitTests` for unit/snapshot regressions. See [UI testing](ui-testing.md).

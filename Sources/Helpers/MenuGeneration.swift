@@ -98,14 +98,15 @@ enum MenuGeneration {
         recipes: [Recipe],
         days: Set<String>,
         dietConstraints: [String: DayDietConstraint] = [:],
-        modelContext: ModelContext
+        modelContext: ModelContext,
+        randomValue: () -> Double = { Double.random(in: 0..<1) }
     ) throws {
         let orderedDays = DaySelectionStorage.orderedDays(from: days)
         let requests = orderedDays.map { day in
             DayMenuRequest(day: day, diet: dietConstraints[day] ?? .any)
         }
         let inputs = selectionInputs(from: recipes)
-        let selectedInputs = MenuGenerator.select(from: inputs, requests: requests)
+        let selectedInputs = MenuGenerator.select(from: inputs, requests: requests, randomValue: randomValue)
         let selectedRecipes = selectedInputs.compactMap { input in
             recipes.first { $0.id == input.id }
         }
@@ -252,3 +253,4 @@ enum MenuGeneration {
         try modelContext.save()
     }
 }
+

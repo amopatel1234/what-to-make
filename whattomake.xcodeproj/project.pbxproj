@@ -6,6 +6,20 @@
 	objectVersion = 56;
 	objects = {
 
+
+A10000000000000000000001 = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000002; buildPhases = (A10000000000000000000003, A10000000000000000000004, A10000000000000000000005); buildRules = (); dependencies = (A10000000000000000000006); name = whattomakeUITests; productName = whattomakeUITests; productReference = A10000000000000000000007; productType = "com.apple.product-type.bundle.ui-testing"; };
+A10000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000008, A10000000000000000000009); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+A10000000000000000000003 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000010); runOnlyForDeploymentPostprocessing = 0; };
+A10000000000000000000004 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+A10000000000000000000005 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+A10000000000000000000006 = {isa = PBXTargetDependency; target = 3B5E9E732AE07F9B00293473; targetProxy = A10000000000000000000011; };
+A10000000000000000000007 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = whattomakeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+A10000000000000000000010 = {isa = PBXBuildFile; fileRef = A10000000000000000000012; };
+A10000000000000000000011 = {isa = PBXContainerItemProxy; containerPortal = 3B5E9E6C2AE07F9B00293473; proxyType = 1; remoteGlobalIDString = 3B5E9E732AE07F9B00293473; remoteInfo = whattomake; };
+A10000000000000000000012 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITests/WeeklyMenuUITests.swift; sourceTree = SOURCE_ROOT; };
+A10000000000000000000008 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 27.0; PRODUCT_BUNDLE_IDENTIFIER = amishpatel.whattomakeUITests; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = whattomake; }; };
+A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSettings = {GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 27.0; PRODUCT_BUNDLE_IDENTIFIER = amishpatel.whattomakeUITests; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = whattomake; }; };
+
 /* Begin PBXBuildFile section */
 		3B47D6022E4E3BE000E22A4B /* ImageCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B47D6012E4E3BE000E22A4B /* ImageCodec.swift */; };
 		3B5E9E7E2AE07F9D00293473 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3B5E9E7D2AE07F9D00293473 /* Assets.xcassets */; };
@@ -182,6 +196,7 @@
 			isa = PBXGroup;
 			children = (
 				3B5E9E762AE07F9B00293473 /* Sources */,
+                A10000000000000000000012,
 				3B5E9EA52AE0850A00293473 /* Supporting Files */,
 				3BFF4A672E507C3900022454 /* TestPlans */,
 				3B5E9E8B2AE07F9D00293473 /* Tests */,
@@ -194,6 +209,7 @@
 			children = (
 				3B5E9E742AE07F9B00293473 /* ForkPlan.app */,
 				3B5E9E882AE07F9D00293473 /* whattomakeTests.xctest */,
+                A10000000000000000000007,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -435,6 +451,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+                A10000000000000000000001,
 				3B5E9E732AE07F9B00293473 /* whattomake */,
 				3B5E9E872AE07F9D00293473 /* whattomakeTests */,
 			);
@@ -838,3 +855,4 @@
 	};
 	rootObject = 3B5E9E6C2AE07F9B00293473 /* Project object */;
 }
+
