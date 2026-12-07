@@ -47,3 +47,6 @@ verification. See [required validation](apple-toolchain.md#required-validation-b
 
 - Open `whattomake.xcworkspace`.
 - Tests: `@testable import ForkPlan` (not `whattomake`).
+
+
+UI end-to-end validation: `bundle exec fastlane runUITests` uses `UITestsPlan`. Dispatch Apple validation with `lane=runUITests` on the feature branch, inspect the tested SHA and result bundle, and fix failures before claiming UI validation. Continue to run `runUnitTests` for unit/snapshot regressions. See [UI testing](ui-testing.md).

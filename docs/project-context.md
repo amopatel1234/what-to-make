@@ -123,7 +123,7 @@ Menu day swipe → MenuGeneration.rerollDay / assignRecipe / markCooked
 
 **SwiftData / persistence:**
 
-- Normal launches use a **persistent** `ModelContainer` only — no launch-argument store modes.
+- Normal launches use a **persistent** `ModelContainer`. Debug UI tests explicitly opt into isolated storage; see [UI testing](ui-testing.md).
 - Menu lifecycle: **delete-before-insert** on regenerate — `MenuPersistence.replaceMenu(with:in:)` deletes all existing `Menu` records before inserting the new one.
 - Latest menu: `@Query` via `Menu.latestDescriptor()` → display `menus.first`.
 - Recipe fields: `name` (required), `notes` (optional), `usageCount` (times marked cooked), `lastCookedAt`, `thumbnailBase64`, `imageFilename`, `dietaryKindRaw` / `dietaryKind` (`standard` \| `vegetarian` \| `vegan`), `ingredients`.
@@ -222,9 +222,8 @@ Tests/
 
 **Removed (do not reintroduce):**
 
-- `UITests/` target, `UITestsPlan.xctestplan`
 - `Tests/Mocks/` mock repositories
-- `-ui-tests-blank`, `-ui-tests-seeded`, `-debug-menu` launch arguments
+- Legacy `-ui-tests-blank` and `-debug-menu` launch arguments
 - Use case / view model unit tests tied to deleted layers
 
 **When behavior changes, update tests** — especially validation rules, menu generation, persistence, image handling, and snapshot baselines.
@@ -233,7 +232,7 @@ Tests/
 
 - Keep business logic in **Helpers/** — not in view `body`.
 - Place new files in the flat `Sources/` layout under `Views/`, `Models/`, `Helpers/`, or `DesignSystem/`; match neighboring file header comments.
-- **Accessibility identifiers** support **VoiceOver continuity** (UX-DR9) — preserve on interactive elements; not an XCUITest contract. Full UX principles: [`ux-design.md`](ux-design.md).
+- **Accessibility identifiers** support **VoiceOver continuity** (UX-DR9) — preserve on interactive elements; also reused by XCUITest; preserve existing identifiers. Full UX principles: [`ux-design.md`](ux-design.md).
 
 **Required accessibility identifiers:**
 
@@ -315,7 +314,7 @@ Allowed types: `build`, `ci`, `docs`, `fix`, `feat`, `chore`, `style`, `refactor
 - Wire manual menu load paths — `@Query` replaces fetch wiring
 - Use session-only `generatedMenu` without `@Query`
 - Create mock repositories for tests — use `makeTestContainer()` instead
-- Add XCUITest or `-ui-tests-*` launch arguments
+- Add UI test modes outside the documented Debug-only launch configuration
 - Put business logic in view `body` — extract to `MenuGenerator`, validation helpers
 - Iterate live `@Model` `Recipe` in Form `ForEach` — use snapshot tuples
 - Store full-resolution images inline in SwiftData — keep the thumbnail/original split
@@ -349,3 +348,4 @@ Allowed types: `build`, `ci`, `docs`, `fix`, `feat`, `chore`, `style`, `refactor
 - Remove rules that become obvious over time.
 
 Last Updated: 2026-11-07
+

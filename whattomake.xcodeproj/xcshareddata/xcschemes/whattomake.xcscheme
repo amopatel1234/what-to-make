@@ -33,6 +33,7 @@
             reference = "container:TestPlans/UnitTestsPlan.xctestplan"
             default = "YES">
          </TestPlanReference>
+         <TestPlanReference reference = "container:TestPlans/UITestsPlan.xctestplan" />
       </TestPlans>
       <Testables>
          <TestableReference
@@ -94,3 +95,4 @@
       revealArchiveInOrganizer = "YES">
    </ArchiveAction>
 </Scheme>
+

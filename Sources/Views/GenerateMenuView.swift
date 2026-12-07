@@ -234,7 +234,8 @@ struct GenerateMenuView: View {
                     recipes: recipes,
                     days: days,
                     dietConstraints: dietConstraints,
-                    modelContext: modelContext
+                    modelContext: modelContext,
+                    randomValue: { WeeklyMenuApp.isUITesting ? 0 : Double.random(in: 0..<1) }
                 )
                 coordinator.errorMessage = nil
             } catch {
@@ -676,7 +677,8 @@ private struct MenuNewPlanSheet: View {
                     recipes: recipes,
                     days: selectedDays,
                     dietConstraints: dietConstraints,
-                    modelContext: modelContext
+                    modelContext: modelContext,
+                    randomValue: { WeeklyMenuApp.isUITesting ? 0 : Double.random(in: 0..<1) }
                 )
                 coordinator.errorMessage = nil
                 dismiss()
@@ -686,3 +688,4 @@ private struct MenuNewPlanSheet: View {
         }
     }
 }
+
