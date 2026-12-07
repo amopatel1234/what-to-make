@@ -32,6 +32,16 @@ xcodebuild -workspace whattomake.xcworkspace -scheme whattomake \
 ./scripts/check-architecture.sh
 ```
 
+## Required UI verification before handoff
+
+For changes to user-facing UI or interactions, verify the affected flow on the implementation commit before calling the work ready for review.
+
+1. Reuse or add a focused XCUITest that exercises the changed behavior. Dispatch **Apple validation** on the feature branch with `lane=runUITests` (`UITestsPlan`); confirm the tested SHA and inspect the result. Run `runUnitTests` separately for unit and snapshot regressions.
+2. Download and open the actual screenshots of the affected states. Compare them with the task’s design or [UX design](docs/ux-design.md); fix discrepancies in scope and rerun the relevant checks. A passing test or an uploaded image alone is not visual verification.
+3. In the PR handoff, link the run and screenshot evidence, and say what matched, differed, or could not be checked. If the test cannot run or the images cannot be opened, name the exact blocker and mark that part **not verified**.
+
+See [UI testing](docs/ui-testing.md) for launch, capture, and artifact instructions.
+
 ## Hard “never” (also enforced by sensor / hooks)
 
 - Do **not** recreate `Sources/UseCases`, `Sources/Repositories`, or `Sources/ViewModels`.
@@ -69,5 +79,3 @@ When the same agent mistake happens twice, **encode a guide or sensor in the rep
 
 See [`README.md`](README.md).
 
-
-UI end-to-end validation: `bundle exec fastlane runUITests` uses `UITestsPlan`. Dispatch Apple validation with `lane=runUITests` on the feature branch, inspect the tested SHA and result bundle, and fix failures before claiming UI validation. Continue to run `runUnitTests` for unit/snapshot regressions. See [UI testing](docs/ui-testing.md).
