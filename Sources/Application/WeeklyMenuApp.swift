@@ -74,11 +74,25 @@ struct WeeklyMenuApp: App {
         ForkPlanShortcuts.updateAppShortcutParameters()
     }
 
+    private static func seededUITestMonday() -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        guard let monday = calendar.date(from: DateComponents(year: 2026, month: 1, day: 5, hour: 12)) else {
+            preconditionFailure("Could not construct the UI-test Monday")
+        }
+        return monday
+    }
+
     var body: some Scene {
         WindowGroup {
             RootTabsView()
                 .fpAppTheme()
                 .defaultAppStorage(defaults)
+                .transformEnvironment(\.menuReferenceDate) { referenceDate in
+                    if Self.isUITesting {
+                        referenceDate = Self.seededUITestMonday()
+                    }
+                }
         }
         .modelContainer(modelContainer)
     }

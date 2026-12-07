@@ -37,7 +37,15 @@ final class WeeklyMenuUITests: XCTestCase {
         XCTAssertEqual(monday.label, "UI Recipe 1")
         XCTAssertTrue(wednesday.waitForExistence(timeout: 5))
         XCTAssertEqual(wednesday.label, "UI Recipe 2")
+        let mondayBadge = app.staticTexts["menuHighlight_Mon"]
+        let recipesTab = app.tabBars.buttons["Recipes"]
+        let showsToday = mondayBadge.wait(for: \.label, toEqual: "Today", timeout: 5)
+        let tabsAreReady = recipesTab.wait(for: \.isHittable, toEqual: true, timeout: 8)
+
+        // Capture even on a timeout so CI shows what actually rendered.
         captureScreenshot("weekly-menu-after", of: app)
+        XCTAssertTrue(showsToday, "Monday should show Today on the seeded test date")
+        XCTAssertTrue(tabsAreReady, "The Recipes tab should be tappable after generating the menu")
         for day in ["Tue", "Thu", "Fri", "Sat", "Sun"] {
             XCTAssertFalse(app.staticTexts["menuItem_\(day)"].exists)
         }
