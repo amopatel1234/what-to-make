@@ -145,15 +145,19 @@ Intelligence validation remain separate release checks.
 
 ## Release-workflow validation
 
-Dispatch `merged.yml` with `validate_only=true` (the default) to exercise the
-release workflow's reusable Mac validation job on a feature branch. The
-`validateRelease` lane checks the toolchain and builds the app in Release
-configuration for `generic/platform=iOS` using the device SDK with signing
-disabled. It saves a result bundle and compiler output with one-day retention.
-This does not execute versioning, create releases, use signing credentials,
-archive/export an IPA or upload to TestFlight. Actual publishing remains a
-separate path restricted to `main`; a successful unsigned build does not validate
-signing, provisioning, App Store Connect credentials or upload permissions.
+Dispatch **Apple validation** with `lane=validateRelease` on a feature branch.
+It builds the Release configuration for `generic/platform=iOS` with signing
+disabled and retains a result bundle and compiler output for one day.
+
+**Upload to TestFlight** runs automatically on pushes to `main`, including
+merged PRs. To build a branch on demand, choose that branch in **Run workflow**.
+The branch needs the upload workflow and its `uploadTestFlight` Fastlane lane.
+
+Both triggers build the commit selected by GitHub when the workflow is triggered. The job
+records the source SHA, signs the build, and uploads it using the next build
+number for the Xcode marketing version. To retry the exact commit, rerun its
+existing job. The upload and the decision to submit to App Review are separate
+steps.
 
 Snapshot recording may legitimately produce identical PNGs. After the separate
 recording-disabled comparison succeeds, this no-change case is successful and

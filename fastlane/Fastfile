@@ -104,14 +104,8 @@ platform :ios do
     )
   end
 
-  desc "Deploy to App Store Connect"
-  lane :deploy do
-    release_version = ENV["RELEASE_VERSION"]
-    if release_version.nil? || release_version.empty?
-      UI.important("Nothing to deploy: no GitHub release was created for this merge")
-      next
-    end
-
+  desc "Build, sign, and upload to TestFlight"
+  lane :uploadTestFlight do
     sh("python3", TOOLCHAIN_CHECK)
 
     marketing_version = get_version_number(
@@ -119,7 +113,6 @@ platform :ios do
       target: APP_TARGET
     )
 
-    UI.message("GitHub release version: #{release_version}")
     UI.message("App Store marketing version (from Xcode): #{marketing_version}")
 
     app_store_connect_api_key(
@@ -145,16 +138,12 @@ platform :ios do
         keychain_name: keychain_name
       )
 
-      begin
-        latest_build = latest_testflight_build_number(
-          app_identifier: APP_IDENTIFIER,
-          version: marketing_version
-        )
-        build_number = latest_build + 1
-      rescue => e
-        UI.important("No TestFlight builds found for #{marketing_version}: #{e.message}")
-        build_number = 1
-      end
+      latest_build = latest_testflight_build_number(
+        app_identifier: APP_IDENTIFIER,
+        version: marketing_version,
+        initial_build_number: 0
+      )
+      build_number = latest_build + 1
 
       increment_build_number(
         build_number: build_number,
@@ -193,6 +182,7 @@ platform :ios do
       UI.message("TestFlight What to Test notes:\n#{testing_notes}")
 
       upload_to_testflight(
+        ipa: ipa_path,
         skip_submission: true,
         app_platform: "ios",
         changelog: testing_notes

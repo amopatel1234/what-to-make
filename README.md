@@ -63,7 +63,7 @@ bundle exec fastlane runUnitTests
 | [`docs/index.md`](docs/index.md) | App users | Privacy policy (GitHub Pages) |
 | [`fastlane/testing_notes.txt`](fastlane/testing_notes.txt) | Testers / App Store Connect | What to Test notes for the next TestFlight upload |
 
-Update `fastlane/testing_notes.txt` with a short sentence before opening a PR that will eventually ship; Fastlane `deploy` reads it when uploading to App Store Connect.
+Update `fastlane/testing_notes.txt` with a short sentence before opening a PR that will eventually ship; Fastlane `uploadTestFlight` reads it when uploading to App Store Connect.
 
 ## License
 

@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: apple-validation-${{ github.workflow }}-${{ github.ref }}
+  group: apple-validation-${{ github.workflow }}-${{ github.ref }}-${{ inputs.lane || 'buildForTesting' }}
   cancel-in-progress: true
 
 jobs:
