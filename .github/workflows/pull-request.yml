@@ -1,4 +1,4 @@
-name: iOS Pull Request
+name: Verify PR
 
 on:
   pull_request:
@@ -18,11 +18,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate Pull Request Name
-        id: versioning
-        uses: Oliver-Binns/Versioning@main
-        with:
-          ACTION_TYPE: 'Validate'
+      - name: Validate conventional PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(build|ci|docs|fix|feat|chore|style|refactor|perf|test)([(][^)]+[)])?!?: [^[:space:]].*$'
+          if [[ ! "$PR_TITLE" =~ $pattern ]]; then
+            echo "::error::Use a Conventional Commit title, for example feat(recipes): import from a website."
+            exit 1
+          fi
 
       - name: Check architecture boundaries
         run: ./scripts/check-architecture.sh

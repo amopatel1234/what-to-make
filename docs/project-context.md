@@ -283,7 +283,7 @@ SCHEME="whattomake" TEST_PLAN="UnitTestsPlan" \
 bundle exec fastlane runUnitTests
 ```
 
-**CI/release:** PR checks in `.github/workflows/pull-request.yml` (Conventional Commit title validation + unit **and snapshot** tests via `fastlane runUnitTests` on `xcode-27`, using Bundler and the committed Gemfile.lock). Snapshot compare runs on the pinned **iPhone 17 / iOS 27.0** simulator — not skipped on CI. The `runUnitTests` lane pins the test destination via `PINNED_TEST_DESTINATION` in `fastlane/Fastfile`. Merged-branch workflow in `.github/workflows/merged.yml` runs [Oliver-Binns/Versioning](https://github.com/Oliver-Binns/Versioning) to create GitHub releases/tags from commit semantics; TestFlight deploy runs only when Versioning produces a new release (skips `chore`/`docs`/`ci`/etc. merges to save CI minutes). **Two version tracks:** GitHub release semver is automated; App Store `MARKETING_VERSION` is set manually in Xcode before release; Fastlane reads marketing version from the project and increments `CURRENT_PROJECT_VERSION` from the latest TestFlight build for that marketing version.
+**CI/release:** Verify PR runs harness checks and compiles drafts. Ready PRs run unit and snapshot comparisons through `fastlane runUnitTests` on the pinned iPhone 17 / iOS 27.0 simulator. Use Apple validation to run the focused UI lane on demand and Record Snapshot Baselines for intentional changes. Dispatch Upload to TestFlight on `main` to build and upload an approved commit. Fastlane reads `MARKETING_VERSION` from Xcode and uses the next TestFlight build number for that version. [CI and deployment instructions](apple-toolchain.md#release-workflow-validation).
 
 **Commits:** Conventional Commits enforced by `hooks/commit-msg`.
 

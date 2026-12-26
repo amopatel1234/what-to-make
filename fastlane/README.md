@@ -27,13 +27,13 @@ Requires `WORKSPACE_FILENAME`, `SCHEME` and `TEST_PLAN`. Fastlane validates the
 selected toolchain and exact simulator before running tests. See
 [toolchain policy](../docs/apple-toolchain.md).
 
-### ios deploy
+### ios uploadTestFlight
 
 ```sh
-[bundle exec] fastlane ios deploy
+[bundle exec] fastlane ios uploadTestFlight
 ```
 
-Deploy to App Store Connect
+Build, sign, and upload to TestFlight
 
 ----
 

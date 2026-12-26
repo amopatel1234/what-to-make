@@ -1,45 +1,56 @@
-name: Merged
+name: Upload to TestFlight
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
     inputs:
-      validate_only:
-        description: Validate an unsigned Release build without creating a release or uploading to TestFlight
-        type: boolean
-        default: true
+      commit:
+        description: Full commit SHA from main (leave blank to build main at dispatch)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight-upload
+  cancel-in-progress: false
 
 jobs:
-  validate:
-    name: Validate release build without publishing
-    if: github.event_name == 'workflow_dispatch' && inputs.validate_only
-    permissions:
-      contents: read
-    uses: ./.github/workflows/apple-validation.yml
-    with:
-      lane: validateRelease
-
-  build:
-    name: Build app and deploy
-    if: github.event_name == 'push' || !inputs.validate_only
+  upload:
+    name: Build, sign, and upload to TestFlight
     runs-on: xcode-27
+    timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.app/Contents/Developer
       FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "30"
       FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "4"
-    permissions:
-      contents: write
 
     steps:
-      - name: Require main for publishing
+      - name: Require main for TestFlight uploads
         if: github.ref != 'refs/heads/main'
         run: |
-          echo "::error::Publishing is restricted to main. Use validate_only=true to check a feature branch."
+          echo "::error::Select main when dispatching a TestFlight upload."
           exit 1
 
-      - name: Checkout
+      - name: Checkout main at dispatch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select and record build commit
+        env:
+          REQUESTED_COMMIT: ${{ inputs.commit }}
+          MAIN_COMMIT: ${{ github.sha }}
+        run: |
+          commit="${REQUESTED_COMMIT:-$MAIN_COMMIT}"
+          if [[ ! "$commit" =~ ^[0-9a-fA-F]{40}$ ]] || ! git merge-base --is-ancestor "$commit" "$MAIN_COMMIT"; then
+            echo "::error::Provide a full commit SHA that is in main at dispatch."
+            exit 1
+          fi
+          git checkout --detach "$commit"
+          echo "TestFlight source commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install locked Fastlane dependencies
         uses: ruby/setup-ruby@v1
@@ -48,15 +59,7 @@ jobs:
           bundler: '2.6.9'
           bundler-cache: true
 
-      - name: Increment Version
-        id: versioning
-        uses: Oliver-Binns/Versioning@main
-        with:
-          ACTION_TYPE: 'Release'
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Create Distribution P12
-        if: steps.versioning.outputs.release_version != ''
         run: |
           if [ -z "$CERTIFICATE_VALUE" ]; then
             echo "Error: DISTRIBUTION_CERTIFICATE secret is not set"
@@ -66,12 +69,10 @@ jobs:
         env:
           CERTIFICATE_VALUE: ${{ secrets.DISTRIBUTION_CERTIFICATE }}
 
-      - name: Deploy
-        if: steps.versioning.outputs.release_version != ''
-        run: bundle exec fastlane deploy
+      - name: Upload to TestFlight
+        run: bundle exec fastlane uploadTestFlight
         env:
           ISSUER_ID: "69a6de86-2dd0-47e3-e053-5b8c7c11a4d1"
           KEY_ID: "6986A95Z65"
           KEY_VALUE: ${{ secrets.KEY_VALUE }}
           CERTIFICATE_PASSWORD: ${{ secrets.DISTRIBUTION_PASSWORD }}
-          RELEASE_VERSION: ${{ steps.versioning.outputs.release_version }}
