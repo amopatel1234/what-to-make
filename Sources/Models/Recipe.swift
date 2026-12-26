@@ -33,6 +33,8 @@ final class Recipe {
     var name: String
     /// Optional notes shown on detail/list.
     var notes: String?
+    /// Original submitted website address. Existing recipes migrate with a nil value.
+    var sourceURLString: String? = nil
     /// Times the user has marked this recipe as cooked (not bumped by menu planning).
     var usageCount: Int
     /// When the user last marked this recipe as cooked; `nil` if never.

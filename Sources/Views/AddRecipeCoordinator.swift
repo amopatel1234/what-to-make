@@ -51,6 +51,7 @@ struct IngredientDraft: Identifiable, Equatable {
 final class AddRecipeCoordinator {
     var name = ""
     var notes = ""
+    private(set) var sourceURL: URL?
     var dietaryKind: RecipeDietaryKind = .standard
     var ingredientDrafts: [IngredientDraft] = []
     var selectedPhotoItem: PhotosPickerItem?
@@ -90,6 +91,8 @@ final class AddRecipeCoordinator {
     }
 
     func loadExistingRecipe(from recipe: Recipe) {
+        sourceURL = recipe.sourceURLString.flatMap { URL(string: $0, encodingInvalidCharacters: false) }
+            .flatMap { try? WebsiteURLPolicy.checkedURL($0) }
         name = recipe.name
         notes = recipe.notes ?? ""
         dietaryKind = recipe.dietaryKind
@@ -123,6 +126,7 @@ final class AddRecipeCoordinator {
 
     /// Copies a paste-extraction draft into the editable form fields (does not save).
     func applyPasteDraft(_ draft: RecipePasteDraft) {
+        sourceURL = nil
         name = draft.name
         notes = draft.notes
         dietaryKind = draft.dietaryKind
@@ -132,6 +136,19 @@ final class AddRecipeCoordinator {
         pasteText = ""
         errorMessage = nil
         suggestionStatusMessage = nil
+    }
+
+    /// Maps the website's supported fields into the same reviewable form as pasted text.
+    func applyWebsiteDraft(_ draft: WebsiteRecipeDraft, sourceURL: URL) {
+        applyPasteDraft(RecipePasteDraft(
+            name: draft.name,
+            notes: draft.description ?? "",
+            dietaryKind: draft.dietaryKind ?? .standard,
+            ingredients: draft.ingredientLines.map {
+                RecipePasteIngredientDraft(name: $0, amountText: "", unit: "")
+            }
+        ))
+        self.sourceURL = sourceURL
     }
 
     /// Appends one accepted suggestion into the ingredient list and removes it from the pending list.
@@ -370,6 +387,16 @@ final class AddRecipeCoordinator {
         }
 
         do {
+            let source = sourceURL?.absoluteString
+            if existingRecipe == nil, source != nil {
+                let duplicates = FetchDescriptor<Recipe>(
+                    predicate: #Predicate { $0.sourceURLString == source }
+                )
+                if try context.fetch(duplicates).contains(where: { $0.id != pendingRecipe?.id }) {
+                    errorMessage = "A recipe from this website link is already saved."
+                    return false
+                }
+            }
             let recipe: Recipe
             let needsInsert: Bool
             if let existingRecipe {
@@ -398,6 +425,10 @@ final class AddRecipeCoordinator {
                 )
                 pendingRecipe = recipe
                 needsInsert = true
+            }
+
+            if existingRecipe == nil {
+                recipe.sourceURLString = sourceURL?.absoluteString
             }
 
             // Attach ingredients before insert so the relationship graph is registered

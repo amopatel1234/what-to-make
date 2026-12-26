@@ -1,1 +1,1 @@
-Website recipe extraction foundation only: verify existing recipe add/edit and menu flows are unchanged. Website import has no user-facing entry point yet; that is tracked in #68.
+Import a recipe from a website link, edit the draft, save it, and open the original recipe from the saved recipe.

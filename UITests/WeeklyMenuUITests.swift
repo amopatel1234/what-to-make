@@ -51,3 +51,42 @@ final class WeeklyMenuUITests: XCTestCase {
         }
     }
 }
+
+extension WeeklyMenuUITests {
+    func testReviewAndSaveWebsiteRecipe() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-tests-seeded", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        defer { app.terminate() }
+
+        app.tabBars.buttons["Recipes"].tap()
+        app.buttons["addRecipeButton"].tap()
+        app.buttons["importFromWebsiteButton"].tap()
+
+        let field = app.textFields["websiteRecipeURLField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        captureScreenshot("website-import-entry", of: app)
+        let address = "https://example.com/test-recipe?source=ui"
+        field.tap()
+        field.typeText(address)
+        app.buttons["findWebsiteRecipeButton"].tap()
+
+        let name = app.textFields["recipeNameField"]
+        XCTAssertTrue(name.waitForExistence(timeout: 8))
+        XCTAssertEqual(name.value as? String, "Website Tomato Soup")
+        XCTAssertEqual(app.staticTexts["importedRecipeSource"].label, address)
+        captureScreenshot("website-import-review", of: app)
+        name.tap()
+        name.typeText("!")
+        app.buttons["saveRecipeButton"].tap()
+
+        let saved = app.staticTexts["recipeName_Website Tomato Soup!"]
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        reveal(saved, in: app)
+        saved.tap()
+        let link = app.descendants(matching: .any)["viewOriginalRecipeLink"]
+        XCTAssertTrue(link.waitForExistence(timeout: 5))
+        captureScreenshot("website-import-saved-source", of: app)
+    }
+}

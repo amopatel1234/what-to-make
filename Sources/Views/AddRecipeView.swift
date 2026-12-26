@@ -14,6 +14,8 @@ struct AddRecipeView: View {
     /// Cached on appear so body does not re-query model availability every render.
     @State private var appleIntelligence = AppleIntelligenceAvailability.current
     @State private var showImagePlayground = false
+    @State private var showingWebsiteImport = false
+    @State private var confirmingWebsiteOverwrite = false
     @Environment(\.supportsImagePlayground) private var supportsImagePlayground
 
     enum Field: Hashable {
@@ -66,6 +68,38 @@ struct AddRecipeView: View {
 
     var body: some View {
         List {
+            if !isEditing {
+                Section {
+                    Button {
+                        resignFocus()
+                        if coordinator.formHasContentWorthConfirming || coordinator.sourceURL != nil {
+                            confirmingWebsiteOverwrite = true
+                        } else {
+                            showingWebsiteImport = true
+                        }
+                    } label: {
+                        Label("Import from website", systemImage: "link")
+                    }
+                    .disabled(coordinator.isAIBusy)
+                    .accessibilityIdentifier("importFromWebsiteButton")
+                }
+            }
+
+            if let sourceURL = coordinator.sourceURL {
+                Section("Source") {
+                    if isEditing {
+                        Link(destination: sourceURL) {
+                            Label("View original recipe", systemImage: "safari")
+                        }
+                        .accessibilityIdentifier("viewOriginalRecipeLink")
+                    } else {
+                        Text(sourceURL.absoluteString)
+                            .font(FpTypography.caption)
+                            .accessibilityIdentifier("importedRecipeSource")
+                    }
+                }
+            }
+
             // MARK: Recipe (name first — primary identity for save + AI)
             Section("Recipe") {
                 TextField("Recipe Name", text: $coordinator.name)
@@ -317,6 +351,18 @@ struct AddRecipeView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .sheet(isPresented: $showingWebsiteImport) {
+            WebsiteImportView { draft, sourceURL in
+                coordinator.applyWebsiteDraft(draft, sourceURL: sourceURL)
+                showingWebsiteImport = false
+            }
+        }
+        .confirmationDialog("Replace recipe fields?", isPresented: $confirmingWebsiteOverwrite) {
+            Button("Continue to import") { showingWebsiteImport = true }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Choosing a website recipe replaces the name, notes, diet, and ingredients in this draft.")
+        }
         .navigationTitle(isEditing ? "Edit Recipe" : "Add Recipe")
         .scrollDismissesKeyboard(.interactively)
         .recipeImagePlaygroundSheet(
@@ -441,3 +487,136 @@ private struct IngredientDraftRow: View {
     }
 }
 #endif
+
+/// Website entry and selection. The parent form remains the only save point.
+struct WebsiteImportView: View {
+    let onReview: (WebsiteRecipeDraft, URL) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @FocusState private var urlFocused: Bool
+    @State private var address = ""
+    private struct ImportRequest: Equatable {
+        let id = UUID()
+        let url: URL
+    }
+
+    @State private var request: ImportRequest?
+    @State private var extraction: WebsiteRecipeExtraction?
+    @State private var errorMessage: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Website link") {
+                    TextField("https://example.com/recipe", text: $address)
+                        .keyboardType(.URL)
+                        .textContentType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .focused($urlFocused)
+                        .disabled(request != nil)
+                        .submitLabel(.go)
+                        .onSubmit(startImport)
+                        .onChange(of: address) {
+                            extraction = nil
+                            errorMessage = nil
+                        }
+                        .accessibilityLabel("Recipe website URL")
+                        .accessibilityIdentifier("websiteRecipeURLField")
+
+                    if request != nil {
+                        ProgressView("Reading recipe…")
+                        Button("Stop import") { request = nil }
+                    } else {
+                        Button("Find recipe", action: startImport)
+                            .disabled(address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            .accessibilityIdentifier("findWebsiteRecipeButton")
+                    }
+                }
+
+                if let errorMessage {
+                    Section {
+                        Text(errorMessage)
+                        Text("Check the link and try again, or go back to enter the recipe manually.")
+                            .foregroundStyle(Color.fpSecondaryLabel)
+                    }
+                }
+
+                if let extraction {
+                    Section("Choose a recipe") {
+                        ForEach(Array(extraction.recipes.enumerated()), id: \.offset) { _, draft in
+                            Button(draft.name) { onReview(draft, extraction.sourceURL) }
+                        }
+                    }
+                }
+            }
+            .tint(Color.fpAccent)
+            .navigationTitle("Import from website")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+        .task(id: request) { [request] in
+            guard let request, !Task.isCancelled else { return }
+            await importRecipe(request)
+        }
+    }
+
+    private func startImport() {
+        guard request == nil else { return }
+        errorMessage = nil
+        extraction = nil
+        urlFocused = false
+        do {
+            let trimmed = address.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let url = URL(string: trimmed, encodingInvalidCharacters: false) else {
+                throw WebsiteRecipeError.invalidURL
+            }
+            request = ImportRequest(url: try WebsiteURLPolicy.checkedURL(url))
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func importRecipe(_ activeRequest: ImportRequest) async {
+        do {
+            let result = try await extract(from: activeRequest.url)
+            guard !Task.isCancelled, request == activeRequest else { return }
+            request = nil
+            if let draft = result.recipes.first, result.recipes.count == 1 {
+                onReview(draft, result.sourceURL)
+            } else {
+                extraction = result
+            }
+        } catch {
+            guard !Task.isCancelled, request == activeRequest else { return }
+            request = nil
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func extract(from url: URL) async throws -> WebsiteRecipeExtraction {
+#if DEBUG
+        if WeeklyMenuApp.isUITesting, url.absoluteString == "https://example.com/test-recipe?source=ui" {
+            return try WebsiteRecipeParser.parse(
+                html: """
+                <script type="application/ld+json">
+                {
+                  "@context": "https://schema.org",
+                  "@type": "Recipe",
+                  "name": "Website Tomato Soup",
+                  "description": "A quick tomato soup.",
+                  "recipeIngredient": ["2 cups tomatoes"]
+                }
+                </script>
+                """,
+                sourceURL: url,
+                resolvedURL: url
+            )
+        }
+#endif
+        return try await WebsiteRecipeExtractor().extract(from: url)
+    }
+}
