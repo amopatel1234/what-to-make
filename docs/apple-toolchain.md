@@ -149,12 +149,15 @@ Dispatch **Apple validation** with `lane=validateRelease` on a feature branch.
 It builds the Release configuration for `generic/platform=iOS` with signing
 disabled and retains a result bundle and compiler output for one day.
 
-When a build is ready for testers, dispatch **Upload to TestFlight** on `main`.
-Leave **commit** blank to build the main commit at dispatch, or enter the full
-SHA of a commit in main containing the `uploadTestFlight` Fastlane lane. The job
+**Upload to TestFlight** runs automatically on pushes to `main`, including
+merged PRs. To build a branch on demand, choose that branch in **Run workflow**.
+The branch needs the upload workflow and its `uploadTestFlight` Fastlane lane.
+
+Both triggers build the commit selected by GitHub when the workflow is triggered. The job
 records the source SHA, signs the build, and uploads it using the next build
-number for the Xcode marketing version. Retry by dispatching the same SHA. The
-upload and the decision to submit to App Review are separate steps.
+number for the Xcode marketing version. To retry the exact commit, rerun its
+existing job. The upload and the decision to submit to App Review are separate
+steps.
 
 Snapshot recording may legitimately produce identical PNGs. After the separate
 recording-disabled comparison succeeds, this no-change case is successful and

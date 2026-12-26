@@ -1,12 +1,9 @@
 name: Upload to TestFlight
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      commit:
-        description: Full commit SHA from main (leave blank to build main at dispatch)
-        type: string
-        required: false
 
 permissions:
   contents: read
@@ -26,30 +23,14 @@ jobs:
       FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "4"
 
     steps:
-      - name: Require main for TestFlight uploads
-        if: github.ref != 'refs/heads/main'
-        run: |
-          echo "::error::Select main when dispatching a TestFlight upload."
-          exit 1
-
-      - name: Checkout main at dispatch
+      - name: Checkout triggering commit
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 0
           persist-credentials: false
 
-      - name: Select and record build commit
-        env:
-          REQUESTED_COMMIT: ${{ inputs.commit }}
-          MAIN_COMMIT: ${{ github.sha }}
+      - name: Record build commit
         run: |
-          commit="${REQUESTED_COMMIT:-$MAIN_COMMIT}"
-          if [[ ! "$commit" =~ ^[0-9a-fA-F]{40}$ ]] || ! git merge-base --is-ancestor "$commit" "$MAIN_COMMIT"; then
-            echo "::error::Provide a full commit SHA that is in main at dispatch."
-            exit 1
-          fi
-          git checkout --detach "$commit"
           echo "TestFlight source commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install locked Fastlane dependencies
