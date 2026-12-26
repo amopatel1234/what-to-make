@@ -4,6 +4,7 @@
 //
 
 @testable import ForkPlan
+import Foundation
 import SnapshotTesting
 import SwiftData
 import SwiftUI
@@ -43,5 +44,36 @@ struct RecipeSnapshotTests {
             of: view,
             named: "recipes-with-data"
         )
+    }
+}
+
+extension RecipeSnapshotTests {
+    @Test
+    func websiteImportEntry() {
+        let view = SnapshotTestConfiguration.applyBaselineEnvironment(
+            to: WebsiteImportView { _, _ in }
+        )
+        SnapshotTestConfiguration.assertBaselineSnapshot(of: view, named: "website-import-entry")
+    }
+
+    @Test
+    func websiteImportReview() {
+        let coordinator = AddRecipeCoordinator()
+        coordinator.applyWebsiteDraft(
+            WebsiteRecipeDraft(
+                name: "Tomato soup",
+                description: "A quick tomato soup.",
+                ingredientLines: ["2 cups tomatoes"],
+                dietaryKind: .vegan,
+                imageURL: nil
+            ),
+            sourceURL: URL(string: "https://example.com/recipe")!
+        )
+        let view = SnapshotTestConfiguration.applyBaselineEnvironment(
+            to: NavigationStack {
+                AddRecipeView(existingRecipe: nil, coordinator: coordinator) { .unavailable }
+            }
+        )
+        SnapshotTestConfiguration.assertBaselineSnapshot(of: view, named: "website-import-review")
     }
 }

@@ -102,3 +102,71 @@ struct RecipeIngredientPersistenceTests {
         #expect(ingredient?.unit == "g")
     }
 }
+
+extension RecipeIngredientPersistenceTests {
+    @Test
+    func websiteDraftRequiresSaveAndRetainsSourceAcrossRelaunchAndEdit() throws {
+        let storeURL = try makePersistentTestStoreURL()
+        defer { try? FileManager.default.removeItem(at: storeURL.deletingLastPathComponent()) }
+        let source = try #require(URL(string: "https://example.com/recipe?ref=a%2Fb#card"))
+        let draft = WebsiteRecipeDraft(
+            name: "Tomato soup",
+            description: "Weeknight soup",
+            ingredientLines: ["2 cups tomatoes", "1 pinch salt"],
+            dietaryKind: .vegan,
+            imageURL: nil
+        )
+
+        do {
+            let container = try makePersistentTestContainer(storeURL: storeURL)
+            let context = container.mainContext
+            let editor = AddRecipeCoordinator()
+            editor.applyWebsiteDraft(draft, sourceURL: source)
+            #expect(try context.fetch(FetchDescriptor<Recipe>()).isEmpty)
+            #expect(editor.dietaryKind == .vegan)
+            editor.name = "My tomato soup"
+            #expect(editor.save(existingRecipe: nil, in: context))
+
+            let duplicate = AddRecipeCoordinator()
+            duplicate.applyWebsiteDraft(draft, sourceURL: source)
+            #expect(!duplicate.save(existingRecipe: nil, in: context))
+            #expect(try context.fetchCount(FetchDescriptor<Recipe>()) == 1)
+        }
+
+        let container = try makePersistentTestContainer(storeURL: storeURL)
+        let context = container.mainContext
+        let recipe = try #require(context.fetch(FetchDescriptor<Recipe>()).first)
+        #expect(recipe.name == "My tomato soup")
+        #expect(recipe.notes == "Weeknight soup")
+        #expect(recipe.sourceURLString == source.absoluteString)
+        #expect(recipe.ingredients.sorted { $0.sortOrder < $1.sortOrder }.map(\.name) == draft.ingredientLines)
+
+        let editor = AddRecipeCoordinator()
+        editor.loadExistingRecipe(from: recipe)
+        #expect(editor.sourceURL == source)
+        editor.notes = "Made it again"
+        #expect(editor.save(existingRecipe: recipe, in: context))
+        #expect(recipe.sourceURLString == source.absoluteString)
+    }
+
+    @Test
+    func sourceColumnIsOptionalAndManualRecipesStaySourceFree() throws {
+        let schema = Schema([Recipe.self, Menu.self, RecipeIngredient.self])
+        let entity = schema.entities.first { $0.name == "Recipe" }
+        let source = entity?.attributes.first { $0.name == "sourceURLString" }
+        #expect(source?.isOptional == true)
+
+        let container = try makeTestContainer()
+        let context = container.mainContext
+        let editor = AddRecipeCoordinator()
+        editor.name = "Manual soup"
+        #expect(editor.save(existingRecipe: nil, in: context))
+        let recipe = try #require(context.fetch(FetchDescriptor<Recipe>()).first)
+        let edit = AddRecipeCoordinator()
+        edit.loadExistingRecipe(from: recipe)
+        #expect(edit.sourceURL == nil)
+        edit.name = "Edited soup"
+        #expect(edit.save(existingRecipe: recipe, in: context))
+        #expect(recipe.sourceURLString == nil)
+    }
+}
