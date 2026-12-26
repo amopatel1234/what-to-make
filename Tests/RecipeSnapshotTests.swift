@@ -71,7 +71,7 @@ extension RecipeSnapshotTests {
         )
         let view = SnapshotTestConfiguration.applyBaselineEnvironment(
             to: NavigationStack {
-                AddRecipeView(existingRecipe: nil, coordinator: coordinator)
+                AddRecipeView(existingRecipe: nil, coordinator: coordinator) { .unavailable }
             }
         )
         SnapshotTestConfiguration.assertBaselineSnapshot(of: view, named: "website-import-review")

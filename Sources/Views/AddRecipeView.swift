@@ -11,12 +11,24 @@ struct AddRecipeView: View {
     let existingRecipe: Recipe?
     @Bindable var coordinator: AddRecipeCoordinator
     @FocusState private var focusedField: Field?
+    private let modelAvailability: () -> AppleIntelligenceAvailability
     /// Cached on appear so body does not re-query model availability every render.
-    @State private var appleIntelligence = AppleIntelligenceAvailability.current
+    @State private var appleIntelligence: AppleIntelligenceAvailability
     @State private var showImagePlayground = false
     @State private var showingWebsiteImport = false
     @State private var confirmingWebsiteOverwrite = false
     @Environment(\.supportsImagePlayground) private var supportsImagePlayground
+
+    init(
+        existingRecipe: Recipe?,
+        coordinator: AddRecipeCoordinator,
+        modelAvailability: @escaping () -> AppleIntelligenceAvailability = { .current }
+    ) {
+        self.existingRecipe = existingRecipe
+        self.coordinator = coordinator
+        self.modelAvailability = modelAvailability
+        _appleIntelligence = State(initialValue: modelAvailability())
+    }
 
     enum Field: Hashable {
         case paste, name, notes
@@ -409,7 +421,7 @@ struct AddRecipeView: View {
     }
 
     private func refreshModelAvailability() {
-        appleIntelligence = AppleIntelligenceAvailability.current
+        appleIntelligence = modelAvailability()
     }
 }
 
