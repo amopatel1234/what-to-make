@@ -175,3 +175,58 @@ private func stripLeadingMeasureTokens(from name: String) -> String {
         return result
     }
 }
+
+/// Splits a website ingredient line when it starts with a supported measure.
+/// A slash between two unit-bearing amounts denotes equivalent measures. Keep the first.
+func normalizeWebsiteIngredient(_ line: String) -> NormalizedIngredientFields {
+    let name = line.trimmingCharacters(in: .whitespacesAndNewlines)
+    let original = NormalizedIngredientFields(name: name, amountText: "", unit: "")
+    guard let primary = leadingWebsiteMeasure(in: name) else { return original }
+
+    var ingredient = primary.remainder
+    if ingredient.hasPrefix("/") {
+        let alternate = ingredient.dropFirst().trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !primary.unit.isEmpty,
+              let equivalent = leadingWebsiteMeasure(in: alternate),
+              !equivalent.unit.isEmpty
+        else { return original }
+        ingredient = equivalent.remainder
+    }
+
+    // Keep ranges, compound measures, and incomplete lines intact for manual review.
+    guard ingredient.first?.isLetter == true,
+          ingredient.range(of: #"^(?:to|or)\s+[0-9]"#, options: [.regularExpression, .caseInsensitive]) == nil
+    else { return original }
+
+    if !primary.unit.isEmpty, ingredient.lowercased() == "of" { return original }
+    if !primary.unit.isEmpty, ingredient.lowercased().hasPrefix("of ") {
+        ingredient = String(ingredient.dropFirst(3))
+    }
+
+    return NormalizedIngredientFields(name: ingredient, amountText: primary.amount, unit: primary.unit)
+}
+
+private func leadingWebsiteMeasure(in line: String) -> (amount: String, unit: String, remainder: String)? {
+    let quantity = #"^(?:[0-9]+\s+[0-9]+/[0-9]+|[0-9]+/[0-9]+|[0-9]*\s*[¼½¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"#
+    guard let range = line.range(of: quantity, options: .regularExpression) else { return nil }
+    let normalized = normalizeIngredientAmountText(String(line[range]))
+    // Decimal accepts a numeric prefix, so reject malformed amounts left by normalization.
+    guard normalized.range(of: #"^[0-9]*\.?[0-9]+$"#, options: .regularExpression) != nil,
+          let amount = parseIngredientAmount(normalized), amount > 0
+    else { return nil }
+
+    let suffix = line[range.upperBound...]
+    let remainder = suffix.trimmingCharacters(in: .whitespacesAndNewlines)
+    if let unitRange = remainder.range(of: #"^\p{L}+"#, options: .regularExpression) {
+        let unit = canonicalizeIngredientUnit(String(remainder[unitRange]))
+        if IngredientUnitOption.presetUnits.contains(unit) {
+            let afterUnit = remainder[unitRange.upperBound...]
+            guard afterUnit.first?.isWhitespace == true || afterUnit.hasPrefix("/") else { return nil }
+            return (formatIngredientAmount(amount), unit, afterUnit.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+    }
+
+    // A count needs whitespace before its name, so an unknown attached unit stays intact.
+    guard suffix.first?.isWhitespace == true else { return nil }
+    return (formatIngredientAmount(amount), "", remainder)
+}

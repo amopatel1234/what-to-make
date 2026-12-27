@@ -88,5 +88,18 @@ extension WeeklyMenuUITests {
         let link = app.descendants(matching: .any)["viewOriginalRecipeLink"]
         XCTAssertTrue(link.waitForExistence(timeout: 5))
         captureScreenshot("website-import-saved-source", of: app)
+
+        let ingredient = app.textFields.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "ingredientNameField_")
+        ).firstMatch
+        reveal(ingredient, in: app)
+        XCTAssertEqual(ingredient.value as? String, "tomatoes")
+
+        let amount = app.textFields.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "ingredientAmountField_")
+        ).firstMatch
+        reveal(amount, in: app)
+        XCTAssertEqual(amount.value as? String, "2")
+        captureScreenshot("website-import-saved-ingredients", of: app)
     }
 }
