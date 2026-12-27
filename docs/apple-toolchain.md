@@ -72,14 +72,12 @@ architecture and configuration checks remain required but do not substitute for
 Apple compilation and simulator tests.
 
 1. Finish the implementation, run applicable Linux checks, and push the feature
-   branch. Use an existing automatic run when it provides the required coverage;
-   otherwise dispatch the workflow. No additional confirmation is needed when
-   branch push and validation are already authorized in the task.
+   branch. Dispatch Apple validation through GitHub CLI before opening the PR.
+   No additional confirmation is needed when branch push and validation are
+   already authorized in the task.
 2. Use `buildForTesting` for intermediate compiler feedback and compile-only
    build/toolchain changes. Use `runUnitTests` for behavior, persistence, UI or
-   test changes, and before marking implementation ready for review. A draft PR's
-   automatic build does not satisfy the full-test requirement; dispatch full
-   tests without changing PR status.
+   test changes. Also run `runUITests` for user-facing UI changes.
 3. Wait for completion and inspect the outcome, test counts, failures and relevant
    logs/artifacts. Fix failures and repeat. Never replace snapshot references just
    to turn a failing comparison green; deliberate UI/baseline updates require
@@ -104,9 +102,9 @@ coverage. Validation does not authorize merging, releasing or deploying.
 pinned simulator with signing disabled, without executing tests or changing
 snapshot baselines. `runUnitTests` executes unit and snapshot comparison tests.
 Draft PRs run build-only validation; ready PRs run full tests through the same
-reusable `Apple validation` workflow. Actions → Apple validation also accepts a
-branch and the appropriate validation lane. Before merging, agents can dispatch the registered
-workflow against this branch using the GitHub CLI.
+reusable `Apple validation` workflow. Ready PRs run unit and snapshot tests automatically. Run UI tests in the separate `runUITests` lane.
+
+To start pre-review verification, dispatch Apple validation from the feature branch with GitHub CLI.
 
 Validation checks out the exact triggering SHA. Inspect the run summary and
 `apple-validation-<SHA>-<lane>` artifact for environment inventory, compiler logs,
@@ -119,10 +117,16 @@ build-only run does not mean tests or real-device checks passed.
 validation_branch="$(git branch --show-current)"
 gh workflow run apple-validation.yml --repo amopatel1234/what-to-make \
   --ref "$validation_branch" -f lane=buildForTesting
-# Use -f lane=runUnitTests for unit and snapshot tests.
+# Run before opening a ready-for-review PR. Dispatch both lanes for UI changes.
+gh workflow run apple-validation.yml --repo amopatel1234/what-to-make \
+  --ref "$validation_branch" -f lane=runUnitTests
+gh workflow run apple-validation.yml --repo amopatel1234/what-to-make \
+  --ref "$validation_branch" -f lane=runUITests
 gh run list --repo amopatel1234/what-to-make \
   --workflow apple-validation.yml --branch "$validation_branch"
 ```
+
+If the Cloud command sandbox prevents access to the GitHub proxy, retry the same GitHub CLI command through the command approval flow. A successful workflow dispatch and its run record verify CLI access.
 
 Inspect the run's `head_sha` before accepting its result; branch names can move
 while a run is active. Prefer the connected GitHub tools for job logs and artifact downloads in the
