@@ -70,4 +70,4 @@ Update `fastlane/testing_notes.txt` with a short sentence before opening a PR th
 MIT. See [LICENSE](LICENSE).
 
 
-UI end-to-end validation: `bundle exec fastlane runUITests` uses `UITestsPlan`. Verify PR runs `runUITests` and `runUnitTests` automatically for ready-for-review PRs. Use Apple validation with `lane=runUITests` for an on-demand run. Inspect the tested SHA and result bundle before claiming UI validation. See [UI testing](docs/ui-testing.md).
+UI end-to-end validation: `bundle exec fastlane runUITests` uses `UITestsPlan`. Before opening a PR for a UI change, dispatch Apple validation with `lane=runUITests` on the pushed feature branch. Inspect the tested SHA and result bundle, fix failures, and rerun. Continue to run `runUnitTests` for unit/snapshot regressions. See [UI testing](docs/ui-testing.md).
