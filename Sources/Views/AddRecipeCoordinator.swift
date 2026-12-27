@@ -145,7 +145,8 @@ final class AddRecipeCoordinator {
             notes: draft.description ?? "",
             dietaryKind: draft.dietaryKind ?? .standard,
             ingredients: draft.ingredientLines.map {
-                RecipePasteIngredientDraft(name: $0, amountText: "", unit: "")
+                let fields = normalizeWebsiteIngredient($0)
+                return RecipePasteIngredientDraft(name: fields.name, amountText: fields.amountText, unit: fields.unit)
             }
         ))
         self.sourceURL = sourceURL

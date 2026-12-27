@@ -1,1 +1,1 @@
-Import a recipe from a website link, edit the draft, save it, and open the original recipe from the saved recipe.
+Import a website recipe with amounts and units, verify the editable ingredient fields, then save and reopen the recipe.

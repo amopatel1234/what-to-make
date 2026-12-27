@@ -112,7 +112,7 @@ extension RecipeIngredientPersistenceTests {
         let draft = WebsiteRecipeDraft(
             name: "Tomato soup",
             description: "Weeknight soup",
-            ingredientLines: ["2 cups tomatoes", "1 pinch salt"],
+            ingredientLines: ["250g/9oz tomatoes", "1 tbsp olive oil", "salt, to taste"],
             dietaryKind: .vegan,
             imageURL: nil
         )
@@ -139,7 +139,10 @@ extension RecipeIngredientPersistenceTests {
         #expect(recipe.name == "My tomato soup")
         #expect(recipe.notes == "Weeknight soup")
         #expect(recipe.sourceURLString == source.absoluteString)
-        #expect(recipe.ingredients.sorted { $0.sortOrder < $1.sortOrder }.map(\.name) == draft.ingredientLines)
+        let ingredients = recipe.ingredients.sorted { $0.sortOrder < $1.sortOrder }
+        #expect(ingredients.map(\.name) == ["tomatoes", "olive oil", "salt, to taste"])
+        #expect(ingredients.map(\.amount) == [250, 1, nil])
+        #expect(ingredients.map(\.unit) == ["g", "tbsp", nil])
 
         let editor = AddRecipeCoordinator()
         editor.loadExistingRecipe(from: recipe)
