@@ -59,6 +59,36 @@ struct WebsiteHTMLFetcherTests {
         #expect(await client.limits == [WebsiteHTMLFetcher.maximumBytes, WebsiteHTMLFetcher.maximumBytes])
     }
 
+    @Test func extractsEditorialRecipeAfterRedirectWithoutReplacingSubmittedSource() async throws {
+        let original = try url("https://recipes.example.com/pasta?ref=share#recipe")
+        let resolved = try url("https://food.example.com/articles/pasta")
+        let client = WebsiteFixtureClient([
+            WebsiteHTTPResponse(statusCode: 302, headers: ["Location": resolved.absoluteString], body: Data()),
+            htmlResponse(try WebsiteTestFixtures.html("editorial-recipe"))
+        ])
+        let extractor = WebsiteRecipeExtractor(fetcher: WebsiteHTMLFetcher(client: client, resolver: WebsiteFixtureResolver()))
+        let result = try await extractor.extract(from: original)
+        #expect(result.sourceURL.absoluteString == original.absoluteString)
+        #expect(result.resolvedURL == resolved)
+        #expect(await client.requests == [original, resolved])
+        #expect(result.recipes.count == 1)
+
+        let recipe = try #require(result.recipes.first)
+        #expect(recipe.name == "Weeknight pasta bake")
+        #expect(recipe.ingredientLines == ["250g/9oz penne", "1 tbsp paprika", "butter, for greasing"])
+        #expect(recipe.imageURL?.absoluteString == "https://food.example.com/photos/pasta.jpg")
+        #expect(recipe.dietaryKind == nil)
+    }
+
+    @Test func reportsMissingStructuredRecipeAfterSuccessfulHTMLFetch() async throws {
+        let client = WebsiteFixtureClient([htmlResponse(try WebsiteTestFixtures.html("editorial-no-recipe"))])
+        let extractor = WebsiteRecipeExtractor(fetcher: WebsiteHTMLFetcher(client: client, resolver: WebsiteFixtureResolver()))
+        await #expect(throws: WebsiteRecipeError.noRecipeMetadata) {
+            try await extractor.extract(from: url())
+        }
+        #expect(await client.requests.count == 1)
+    }
+
     @Test(arguments: ["http://127.0.0.1/secret", "http://[::1]/secret", "file:///secret", "https://private.example.com/secret"])
     func rejectsUnsafeRedirectBeforeRequestingIt(_ location: String) async throws {
         let client = WebsiteFixtureClient([

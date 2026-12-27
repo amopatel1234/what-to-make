@@ -82,7 +82,9 @@ enum WebsiteRecipeParser {
             return values.lazy.compactMap { imageURL($0, baseURL: baseURL) }.first
         }
         if let object = value as? [String: Any] {
-            return imageURL(object["contentUrl"] ?? object["url"] ?? object["@id"], baseURL: baseURL)
+            return ["contentUrl", "url", "@id"].lazy
+                .compactMap { imageURL(object[$0], baseURL: baseURL) }
+                .first
         }
         guard let string = text(value), let url = URL(string: string, relativeTo: baseURL)?.absoluteURL,
               (try? WebsiteURLPolicy.checkedURL(url)) != nil else { return nil }

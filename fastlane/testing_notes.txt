@@ -1,1 +1,1 @@
-Import a website recipe with amounts and units, verify the editable ingredient fields, then save and reopen the recipe.
+Import a website recipe with amounts and units, save and reopen it, then try a page without recipe metadata and confirm you can stop a slow import or enter a recipe manually.

@@ -103,3 +103,63 @@ extension WeeklyMenuUITests {
         captureScreenshot("website-import-saved-ingredients", of: app)
     }
 }
+
+extension WeeklyMenuUITests {
+    func testWebsiteImportCanStopAndReturnToManualEntry() {
+        continueAfterFailure = false
+        let app = openWebsiteImport()
+        defer { app.terminate() }
+
+        submitWebsite("https://example.com/slow-test-recipe", in: app)
+        let stop = app.buttons["stopWebsiteImportButton"]
+        XCTAssertTrue(stop.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["websiteImportProgress"].exists)
+        captureScreenshot("website-import-loading", of: app)
+        stop.tap()
+
+        XCTAssertTrue(app.buttons["findWebsiteRecipeButton"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["websiteRecipeURLField"].isEnabled)
+        XCTAssertFalse(app.staticTexts["websiteImportError"].exists)
+        app.buttons["cancelWebsiteImportButton"].tap()
+        XCTAssertTrue(app.textFields["recipeNameField"].waitForExistence(timeout: 5))
+    }
+
+    func testWebsiteImportExplainsMissingMetadataAndManualEntryStillSaves() {
+        continueAfterFailure = false
+        let app = openWebsiteImport()
+        defer { app.terminate() }
+
+        submitWebsite("https://example.com/missing-test-recipe", in: app)
+        let error = app.staticTexts["websiteImportError"]
+        XCTAssertTrue(error.waitForExistence(timeout: 5))
+        XCTAssertEqual(error.label, "No supported recipe metadata was found on that webpage.")
+        XCTAssertTrue(app.buttons["findWebsiteRecipeButton"].isEnabled)
+        captureScreenshot("website-import-no-metadata", of: app)
+        app.buttons["cancelWebsiteImportButton"].tap()
+
+        let name = app.textFields["recipeNameField"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Manual Import Recovery")
+        app.buttons["saveRecipeButton"].tap()
+        XCTAssertTrue(app.staticTexts["recipeName_Manual Import Recovery"].waitForExistence(timeout: 5))
+    }
+
+    private func openWebsiteImport() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-tests-seeded", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        app.tabBars.buttons["Recipes"].tap()
+        app.buttons["addRecipeButton"].tap()
+        app.buttons["importFromWebsiteButton"].tap()
+        return app
+    }
+
+    private func submitWebsite(_ address: String, in app: XCUIApplication) {
+        let field = app.textFields["websiteRecipeURLField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText(address)
+        app.buttons["findWebsiteRecipeButton"].tap()
+    }
+}
