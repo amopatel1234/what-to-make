@@ -21,6 +21,9 @@ platform :ios do
   APP_IDENTIFIER = "amishpatel.whattomake"
   APP_TARGET = "whattomake"
   PROVISIONING_PROFILE_NAME = "ForkPlan App Store"
+  SHARE_EXTENSION_TARGET = "RecipeShareExtension"
+  SHARE_EXTENSION_IDENTIFIER = "#{APP_IDENTIFIER}.#{SHARE_EXTENSION_TARGET}"
+  SHARE_EXTENSION_PROFILE_NAME = "ForkPlan Share Extension App Store"
   # Keep in sync with the snapshot directory and the verified runner inventory.
   TEST_DEVICE_NAME = "iPhone 17"
   TEST_OS_VERSION = "27.0"
@@ -152,23 +155,31 @@ platform :ios do
 
       UI.message("Build number for #{marketing_version}: #{build_number}")
 
-      get_provisioning_profile(
-        readonly: true,
-        app_identifier: APP_IDENTIFIER,
-        provisioning_name: PROVISIONING_PROFILE_NAME
-      )
-
-      update_code_signing_settings(
-        use_automatic_signing: false,
-        code_sign_identity: "Apple Distribution",
-        profile_name: PROVISIONING_PROFILE_NAME,
-        targets: "whattomake"
-      )
+      signing_targets = {
+        APP_TARGET => [APP_IDENTIFIER, PROVISIONING_PROFILE_NAME],
+        SHARE_EXTENSION_TARGET => [SHARE_EXTENSION_IDENTIFIER, SHARE_EXTENSION_PROFILE_NAME]
+      }
+      signing_targets.each do |target, (identifier, profile_name)|
+        get_provisioning_profile(
+          readonly: true,
+          app_identifier: identifier,
+          provisioning_name: profile_name
+        )
+        update_code_signing_settings(
+          use_automatic_signing: false,
+          code_sign_identity: "Apple Distribution",
+          profile_name: profile_name,
+          targets: [target]
+        )
+      end
 
       ipa_path = gym(
         workspace: "whattomake.xcworkspace",
         scheme: "whattomake",
         export_method: "app-store",
+        export_options: {
+          provisioningProfiles: signing_targets.values.to_h
+        },
         destination: "generic/platform=iOS",
         sdk: "iphoneos"
       )

@@ -11,21 +11,26 @@ struct AddRecipeView: View {
     let existingRecipe: Recipe?
     @Bindable var coordinator: AddRecipeCoordinator
     @FocusState private var focusedField: Field?
+    private let sharedWebsite: URL?
     private let modelAvailability: () -> AppleIntelligenceAvailability
     /// Cached on appear so body does not re-query model availability every render.
     @State private var appleIntelligence: AppleIntelligenceAvailability
     @State private var showImagePlayground = false
     @State private var showingWebsiteImport = false
+    @State private var openedSharedWebsite = false
+    @State private var websiteImportAddress = ""
     @State private var confirmingWebsiteOverwrite = false
     @Environment(\.supportsImagePlayground) private var supportsImagePlayground
 
     init(
         existingRecipe: Recipe?,
         coordinator: AddRecipeCoordinator,
+        sharedWebsite: URL? = nil,
         modelAvailability: @escaping () -> AppleIntelligenceAvailability = { .current }
     ) {
         self.existingRecipe = existingRecipe
         self.coordinator = coordinator
+        self.sharedWebsite = sharedWebsite
         self.modelAvailability = modelAvailability
         _appleIntelligence = State(initialValue: modelAvailability())
     }
@@ -363,8 +368,14 @@ struct AddRecipeView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .sheet(isPresented: $showingWebsiteImport) {
-            WebsiteImportView { draft, sourceURL in
+        .task {
+            guard let sharedWebsite, !openedSharedWebsite else { return }
+            openedSharedWebsite = true
+            websiteImportAddress = sharedWebsite.absoluteString
+            showingWebsiteImport = true
+        }
+        .sheet(isPresented: $showingWebsiteImport, onDismiss: { websiteImportAddress = "" }) {
+            WebsiteImportView(initialAddress: websiteImportAddress) { draft, sourceURL in
                 coordinator.applyWebsiteDraft(draft, sourceURL: sourceURL)
                 showingWebsiteImport = false
             }
@@ -505,7 +516,13 @@ struct WebsiteImportView: View {
     let onReview: (WebsiteRecipeDraft, URL) -> Void
     @Environment(\.dismiss) private var dismiss
     @FocusState private var urlFocused: Bool
-    @State private var address = ""
+    @State private var address: String
+
+    init(initialAddress: String = "", onReview: @escaping (WebsiteRecipeDraft, URL) -> Void) {
+        _address = State(initialValue: initialAddress)
+        self.onReview = onReview
+    }
+
     private struct ImportRequest: Equatable {
         let id = UUID()
         let url: URL

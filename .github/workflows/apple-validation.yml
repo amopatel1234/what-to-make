@@ -94,6 +94,15 @@ jobs:
           if-no-files-found: ${{ steps.validation.outcome == 'success' && 'error' || 'warn' }}
           retention-days: 1
 
+      - name: Upload shared recipe import screenshots
+        if: ${{ !cancelled() && inputs.lane == 'runUITests' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shared-recipe-import
+          path: ${{ runner.temp }}/ui-screenshots/shared-recipe-*.png
+          if-no-files-found: warn
+          retention-days: 1
+
       - name: Summarize validation
         if: always()
         env:

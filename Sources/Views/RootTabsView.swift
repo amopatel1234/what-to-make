@@ -9,7 +9,20 @@ import SwiftUI
 
 struct RootTabsView: View {
 
+    let sharedRecipeInbox: SharedRecipeInbox?
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab = 0
+    @State private var sharedLink: SharedRecipeInbox.Entry?
+
+    private func refreshSharedLink() {
+        sharedLink = try? sharedRecipeInbox?.next()
+    }
+
+    private func claimSharedLink() throws -> URL? {
+        guard let sharedRecipeInbox, let sharedLink else { return nil }
+        defer { refreshSharedLink() }
+        return try sharedRecipeInbox.claim(sharedLink)
+    }
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -17,9 +30,17 @@ struct RootTabsView: View {
                 .tabItem { Label("Menu", systemImage: "calendar") }
                 .tag(0)
 
-            RecipesView()
+            RecipesView(sharedLink: sharedLink, claimSharedLink: claimSharedLink)
                 .tabItem { Label("Recipes", systemImage: "book") }
                 .tag(1)
+        }
+        .onChange(of: scenePhase, initial: true) {
+            guard scenePhase == .active else { return }
+            let previousLink = sharedLink
+            refreshSharedLink()
+            if let sharedLink, sharedLink != previousLink {
+                selectedTab = 1
+            }
         }
     }
 }

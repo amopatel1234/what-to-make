@@ -8,9 +8,12 @@ import SwiftUI
 import SwiftData
 
 struct RecipesView: View {
+    var sharedLink: SharedRecipeInbox.Entry?
+    var claimSharedLink: () throws -> URL? = { nil }
     @Query(sort: \Recipe.name) private var recipes: [Recipe]
     @Environment(\.modelContext) private var modelContext
     @State private var showAdd = false
+    @State private var sharedWebsite: URL?
     @State private var selectedRecipe: Recipe?
     @State private var actionErrorMessage: String?
 
@@ -81,6 +84,7 @@ struct RecipesView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
+                        sharedWebsite = nil
                         showAdd = true
                     } label: {
                         Image(systemName: "plus")
@@ -88,9 +92,21 @@ struct RecipesView: View {
                     .accessibilityIdentifier("addRecipeButton")
                 }
             }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if sharedLink != nil {
+                    Button(action: reviewSharedLink) {
+                        Label("Review shared link", systemImage: "link")
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                    }
+                    .accessibilityIdentifier("reviewSharedRecipeLink")
+                    .background(Color.fpBackground)
+                }
+            }
             .sheet(isPresented: $showAdd) {
                 AddRecipeSheetContent(
                     existingRecipe: nil,
+                    sharedWebsite: sharedWebsite,
                     modelContext: modelContext,
                     onDismiss: { showAdd = false }
                 )
@@ -110,6 +126,16 @@ struct RecipesView: View {
                 }
             }
             .background(Color.fpBackground)
+        }
+    }
+
+    private func reviewSharedLink() {
+        do {
+            guard let website = try claimSharedLink() else { return }
+            sharedWebsite = website
+            showAdd = true
+        } catch {
+            actionErrorMessage = "Couldn't open the shared link. Share it again or paste it into Import from website."
         }
     }
 
@@ -148,14 +174,19 @@ struct RecipesView: View {
 
 private struct AddRecipeSheetContent: View {
     let existingRecipe: Recipe?
+    let sharedWebsite: URL?
     /// Parent list context — passed explicitly so sheet saves cannot land in a
     /// disconnected SwiftData environment (sheet would dismiss, list stays empty).
     let modelContext: ModelContext
     let onDismiss: () -> Void
     @State private var coordinator: AddRecipeCoordinator
 
-    init(existingRecipe: Recipe?, modelContext: ModelContext, onDismiss: @escaping () -> Void) {
+    init(
+        existingRecipe: Recipe?, sharedWebsite: URL? = nil, modelContext: ModelContext,
+        onDismiss: @escaping () -> Void
+    ) {
         self.existingRecipe = existingRecipe
+        self.sharedWebsite = sharedWebsite
         self.modelContext = modelContext
         self.onDismiss = onDismiss
         let coordinator = AddRecipeCoordinator()
@@ -167,7 +198,7 @@ private struct AddRecipeSheetContent: View {
 
     var body: some View {
         NavigationStack {
-            AddRecipeView(existingRecipe: existingRecipe, coordinator: coordinator)
+            AddRecipeView(existingRecipe: existingRecipe, coordinator: coordinator, sharedWebsite: sharedWebsite)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel", action: onDismiss)

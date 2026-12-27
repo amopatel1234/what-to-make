@@ -163,3 +163,37 @@ extension WeeklyMenuUITests {
         app.buttons["findWebsiteRecipeButton"].tap()
     }
 }
+
+extension WeeklyMenuUITests {
+    func testSharedRecipeLinkCanBeReviewedAndCancelled() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-ui-tests-seeded", "-ui-tests-shared-recipe", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        app.launch()
+        defer { app.terminate() }
+
+        let handoff = app.buttons["reviewSharedRecipeLink"]
+        XCTAssertTrue(handoff.waitForExistence(timeout: 10))
+        handoff.tap()
+
+        let field = app.textFields["websiteRecipeURLField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        let address = "https://example.com/test-recipe?source=share"
+        XCTAssertEqual(field.value as? String, address)
+        captureScreenshot("shared-recipe-url", of: app)
+        app.buttons["findWebsiteRecipeButton"].tap()
+
+        let name = app.textFields["recipeNameField"]
+        XCTAssertTrue(name.waitForExistence(timeout: 8))
+        XCTAssertEqual(name.value as? String, "Website Tomato Soup")
+        XCTAssertEqual(app.staticTexts["importedRecipeSource"].label, address)
+        captureScreenshot("shared-recipe-review", of: app)
+        app.buttons["cancelAddRecipeButton"].tap()
+
+        XCTAssertTrue(app.buttons["addRecipeButton"].waitForExistence(timeout: 5))
+        XCTAssertFalse(handoff.exists)
+        XCTAssertFalse(app.staticTexts["recipeName_Website Tomato Soup"].exists)
+    }
+}

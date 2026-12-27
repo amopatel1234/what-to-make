@@ -27,3 +27,28 @@ Call `captureScreenshot("flow-state", of: app)` from a UI test after waiting for
 The weekly menu test captures the selected days just before tapping Generate Menu, then captures the generated menu after confirming both recipes are displayed. On the Apple validation run, download and unzip `weekly-menu-before` and `weekly-menu-after`. Each GitHub artifact contains one PNG. Artifacts expire after one day. The main validation artifact also contains the original result bundle. To extract screenshots locally, run `python3 scripts/extract-ui-screenshots.py fastlane/test_output /tmp/forkplan-ui-screenshots` on a Mac, using an empty output directory. For a new screenshot that needs its own CI artifact, add an upload step for its named PNG.
 
 Open the actual PNGs and compare the visible states with [UX design](ux-design.md). Record discrepancies and anything the viewport does not show. If either PNG cannot be retrieved or opened, report which review was blocked. A passing XCTest or an uploaded artifact does not establish visual agreement.
+
+## Safari Share Sheet walkthrough on iPhone
+
+Install a signed build with both bundle IDs (`amishpatel.whattomake` and
+`amishpatel.whattomake.RecipeShareExtension`) assigned to the
+`group.amishpatel.whattomake` App Group. For TestFlight, refresh the existing
+`ForkPlan App Store` profile and create the `ForkPlan Share Extension App Store`
+profile after assigning both App IDs to the group.
+
+1. With ForkPlan installed on an iOS 27 iPhone, open a recipe webpage with structured
+   recipe metadata in Safari. Tap Share and select **What to Make** (look under **More** if needed).
+2. Verify the extension shows the page URL. Tap **Queue recipe link**, then **Done**.
+   Open ForkPlan and select **Review shared link** in Recipes. Verify the URL is filled in.
+3. Tap **Find recipe**, check the imported draft and original source, then save.
+   Confirm the recipe appears in Recipes.
+4. Repeat, choosing **Cancel** in the extension. Confirm no new link appears in ForkPlan.
+   Share again, queue the link, then cancel the recipe draft after finding it.
+   Confirm the link is cleared and no extra recipe was saved.
+5. Share text containing a full website URL from a host that shares plain text and
+   confirm the link is offered for review. Share text without a URL and confirm the
+   extension explains the problem without queuing anything.
+
+The simulator test seeds a pending link through the same inbox writer and checks the
+main-app review and cancellation flow. The signed iPhone walkthrough covers Safari
+registration and the App Group boundary.

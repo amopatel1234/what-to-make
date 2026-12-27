@@ -19,6 +19,7 @@ struct WeeklyMenuApp: App {
 
     private let modelContainer: ModelContainer
     private let defaults: UserDefaults
+    private let sharedRecipeInbox: SharedRecipeInbox?
 
     /// Explicit opt-in; Release builds always use production storage and randomness.
     static var isUITesting: Bool {
@@ -63,6 +64,8 @@ struct WeeklyMenuApp: App {
             }
         }
 
+        sharedRecipeInbox = Self.makeSharedRecipeInbox()
+
         let container = modelContainer
         let asyncDependency: @Sendable () async -> ModelContainer = { @MainActor in
             container
@@ -72,6 +75,27 @@ struct WeeklyMenuApp: App {
             dependency: asyncDependency
         )
         ForkPlanShortcuts.updateAppShortcutParameters()
+    }
+
+    private static func makeSharedRecipeInbox() -> SharedRecipeInbox? {
+        if Self.isUITesting {
+#if DEBUG
+            guard ProcessInfo.processInfo.arguments.contains("-ui-tests-shared-recipe"),
+                  let website = URL(string: "https://example.com/test-recipe?source=share")
+            else { return nil }
+            let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            let inbox = SharedRecipeInbox(directory: directory)
+            do {
+                try inbox.stage(website)
+                return inbox
+            } catch {
+                preconditionFailure("Could not stage UI-test recipe link: \(error)")
+            }
+#else
+            return nil
+#endif
+        }
+        return Self.isRunningUnderTests ? nil : SharedRecipeInbox.appGroup()
     }
 
     private static func seededUITestMonday() -> Date {
@@ -85,7 +109,7 @@ struct WeeklyMenuApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootTabsView()
+            RootTabsView(sharedRecipeInbox: sharedRecipeInbox)
                 .fpAppTheme()
                 .defaultAppStorage(defaults)
                 .transformEnvironment(\.menuReferenceDate) { referenceDate in
