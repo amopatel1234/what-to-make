@@ -77,9 +77,9 @@ Apple compilation and simulator tests.
    branch push and validation are already authorized in the task.
 2. Use `buildForTesting` for intermediate compiler feedback and compile-only
    build/toolchain changes. Use `runUnitTests` for behavior, persistence, UI or
-   test changes, and before marking implementation ready for review. A draft PR's
-   automatic build does not satisfy the full-test requirement; dispatch full
-   tests without changing PR status.
+   test changes. Ready PRs run unit and snapshot tests and end-to-end UI tests
+   automatically. Dispatch the relevant lanes if full validation is needed
+   while the PR is still a draft.
 3. Wait for completion and inspect the outcome, test counts, failures and relevant
    logs/artifacts. Fix failures and repeat. Never replace snapshot references just
    to turn a failing comparison green; deliberate UI/baseline updates require
@@ -103,9 +103,9 @@ coverage. Validation does not authorize merging, releasing or deploying.
 `bundle exec fastlane buildForTesting` compiles the app and test targets for the
 pinned simulator with signing disabled, without executing tests or changing
 snapshot baselines. `runUnitTests` executes unit and snapshot comparison tests.
-Draft PRs run build-only validation; ready PRs run full tests through the same
-reusable `Apple validation` workflow. Actions → Apple validation also accepts a
-branch and the appropriate validation lane. Before merging, agents can dispatch the registered
+Draft PRs run build-only validation. Ready PRs run `runUnitTests` and
+`runUITests` as separate jobs in Verify PR, using the reusable `Apple validation`
+workflow. Actions → Apple validation also accepts a branch and validation lane. Before merging, agents can dispatch the registered
 workflow against this branch using the GitHub CLI.
 
 Validation checks out the exact triggering SHA. Inspect the run summary and
@@ -164,4 +164,4 @@ recording-disabled comparison succeeds, this no-change case is successful and
 creates no baseline commit. Differing images still require visual inspection.
 
 
-UI end-to-end validation: `bundle exec fastlane runUITests` uses `UITestsPlan`. Dispatch Apple validation with `lane=runUITests` on the feature branch, inspect the tested SHA and result bundle, and fix failures before claiming UI validation. Continue to run `runUnitTests` for unit/snapshot regressions. See [UI testing](ui-testing.md).
+UI end-to-end validation: `bundle exec fastlane runUITests` uses `UITestsPlan`. Verify PR runs `runUITests` automatically on ready PRs alongside `runUnitTests`. Use Apple validation with `lane=runUITests` to run it on demand. Inspect the tested SHA and result bundle before claiming UI validation. See [UI testing](ui-testing.md).

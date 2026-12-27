@@ -18,7 +18,7 @@ xcodebuild -workspace whattomake.xcworkspace -scheme whattomake \
   -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0' test
 ```
 
-From GitHub Actions, select **Apple validation**, the feature branch, and `runUITests`. The lane reuses the existing toolchain preflight, pinned simulator, unsigned build and result bundle conventions. Download `apple-validation-<SHA>-runUITests` for compiler logs, validation.log, JUnit and xcresult evidence. Inspect failing assertions and XCTest attachments in the result bundle, fix the cause and rerun on the new commit. Also dispatch `runUnitTests` before handoff. Report both run links and tested SHAs; a Linux architecture check does not validate an iOS test.
+**Verify PR** runs `runUITests` and `runUnitTests` for ready-for-review PRs. To run UI tests on demand, select **Apple validation**, the feature branch, and `runUITests` in GitHub Actions. The lane reuses the existing toolchain preflight, pinned simulator, unsigned build and result bundle conventions. Download `apple-validation-<SHA>-runUITests` for compiler logs, validation.log, JUnit and xcresult evidence. Inspect failing assertions and XCTest attachments in the result bundle, fix the cause and rerun on the new commit. Check `runUnitTests` before handoff. Report both job links and tested SHAs; a Linux architecture check does not validate an iOS test.
 
 ## Visual review
 

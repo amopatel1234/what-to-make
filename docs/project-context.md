@@ -283,7 +283,7 @@ SCHEME="whattomake" TEST_PLAN="UnitTestsPlan" \
 bundle exec fastlane runUnitTests
 ```
 
-**CI/release:** Verify PR runs harness checks and compiles drafts. Ready PRs run unit and snapshot comparisons through `fastlane runUnitTests` on the pinned iPhone 17 / iOS 27.0 simulator. Use Apple validation to run the focused UI lane on demand and Record Snapshot Baselines for intentional changes. Upload to TestFlight runs on pushes to `main` and can also be dispatched on a selected branch. Fastlane reads `MARKETING_VERSION` from Xcode and uses the next TestFlight build number for that version. [CI and deployment instructions](apple-toolchain.md#release-workflow-validation).
+**CI/release:** Verify PR runs harness checks and compiles drafts. Ready PRs run unit and snapshot comparisons through `fastlane runUnitTests` and end-to-end UI tests through `fastlane runUITests` on the pinned iPhone 17 / iOS 27.0 simulator. Use Apple validation to run either lane on demand and Record Snapshot Baselines for intentional changes. Upload to TestFlight runs on pushes to `main` and can also be dispatched on a selected branch. Fastlane reads `MARKETING_VERSION` from Xcode and uses the next TestFlight build number for that version. [CI and deployment instructions](apple-toolchain.md#release-workflow-validation).
 
 **Commits:** Conventional Commits enforced by `hooks/commit-msg`.
 

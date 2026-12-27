@@ -41,3 +41,12 @@ jobs:
     uses: ./.github/workflows/apple-validation.yml
     with:
       lane: ${{ github.event.pull_request.draft && 'buildForTesting' || 'runUnitTests' }}
+
+  ui:
+    name: Apple validation (end-to-end UI tests)
+    if: ${{ !github.event.pull_request.draft }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/apple-validation.yml
+    with:
+      lane: runUITests

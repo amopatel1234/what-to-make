@@ -24,7 +24,7 @@ xcodebuild -workspace whattomake.xcworkspace -scheme whattomake \
 ```
 
 - CI-equivalent: `bundle exec fastlane runUnitTests` (see [`README.md`](README.md)).
-- **Required remote validation:** For changes to Swift/iOS code, tests, build settings, dependencies, Fastlane or Apple workflows, push the feature branch and obtain a passing **Apple validation** run before reporting the work as validated. Use `buildForTesting` for compile-only checks; use `runUnitTests` for behavior, persistence, UI or test changes and before marking implementation ready for review. Draft status is not a reason to skip full tests: dispatch them on demand. Inspect the tested SHA, logs and results, fix failures and rerun. See [`docs/apple-toolchain.md`](docs/apple-toolchain.md#required-validation-before-handoff).
+- **Required remote validation:** For changes to Swift/iOS code, tests, build settings, dependencies, Fastlane or Apple workflows, push the feature branch and obtain a passing **Apple validation** run before reporting the work as validated. Use `buildForTesting` for compile-only checks and `runUnitTests` for behavior, persistence, UI or test changes. Ready PRs run `runUnitTests` and `runUITests` automatically. Dispatch the relevant lanes when full validation is needed while a PR is still a draft. Inspect the tested SHA, logs and results, fix failures and rerun. See [`docs/apple-toolchain.md`](docs/apple-toolchain.md#required-validation-before-handoff).
 - Linux checks alone do not validate an iOS implementation. Report the tested commit, run link, lane and outcome in the handoff. If remote access is blocked, report the precise blocker and remaining validation instead of claiming success. Documentation-only edits need no additional Mac run when the implementation and validation configuration are unchanged.
 - Architecture sensor (cheap; run before finishing):
 
@@ -36,7 +36,7 @@ xcodebuild -workspace whattomake.xcworkspace -scheme whattomake \
 
 For changes to user-facing UI or interactions, verify the affected flow on the implementation commit before calling the work ready for review.
 
-1. Reuse or add a focused XCUITest that exercises the changed behavior. Dispatch **Apple validation** on the feature branch with `lane=runUITests` (`UITestsPlan`); confirm the tested SHA and inspect the result. Run `runUnitTests` separately for unit and snapshot regressions.
+1. Reuse or add a focused XCUITest that exercises the changed behavior. Use the `runUITests` job in **Verify PR**, or dispatch **Apple validation** with `lane=runUITests` while the PR is a draft. Confirm the tested SHA and inspect the result. Check `runUnitTests` separately for unit and snapshot regressions.
 2. Download and open the actual screenshots of the affected states. Compare them with the task’s design or [UX design](docs/ux-design.md); fix discrepancies in scope and rerun the relevant checks. A passing test or an uploaded image alone is not visual verification.
 3. In the PR handoff, link the run and screenshot evidence, and say what matched, differed, or could not be checked. If the test cannot run or the images cannot be opened, name the exact blocker and mark that part **not verified**.
 
