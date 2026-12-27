@@ -537,7 +537,9 @@ struct WebsiteImportView: View {
 
                     if request != nil {
                         ProgressView("Reading recipe…")
+                            .accessibilityIdentifier("websiteImportProgress")
                         Button("Stop import") { request = nil }
+                            .accessibilityIdentifier("stopWebsiteImportButton")
                     } else {
                         Button("Find recipe", action: startImport)
                             .disabled(address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -548,6 +550,7 @@ struct WebsiteImportView: View {
                 if let errorMessage {
                     Section {
                         Text(errorMessage)
+                            .accessibilityIdentifier("websiteImportError")
                         Text("Check the link and try again, or go back to enter the recipe manually.")
                             .foregroundStyle(Color.fpSecondaryLabel)
                     }
@@ -567,8 +570,12 @@ struct WebsiteImportView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                        .accessibilityIdentifier("cancelWebsiteImportButton")
                 }
             }
+        }
+        .onChange(of: errorMessage) { _, message in
+            if let message { AccessibilityNotification.Announcement(message).post() }
         }
         .task(id: request) { [request] in
             guard let request, !Task.isCancelled else { return }
@@ -611,7 +618,17 @@ struct WebsiteImportView: View {
 
     private func extract(from url: URL) async throws -> WebsiteRecipeExtraction {
 #if DEBUG
-        if WeeklyMenuApp.isUITesting, url.absoluteString == "https://example.com/test-recipe?source=ui" {
+        if WeeklyMenuApp.isUITesting, url.host == "example.com" {
+            switch url.path {
+            case "/slow-test-recipe":
+                try await Task.sleep(for: .seconds(30))
+                throw WebsiteRecipeError.timedOut
+            case "/missing-test-recipe":
+                throw WebsiteRecipeError.noRecipeMetadata
+            case "/test-recipe": break
+            default: throw WebsiteRecipeError.invalidURL
+            }
+
             return try WebsiteRecipeParser.parse(
                 html: """
                 <script type="application/ld+json">
