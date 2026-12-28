@@ -78,20 +78,21 @@ enum MenuGeneration {
             RecipeSelectionInput(
                 id: $0.id,
                 name: $0.name,
-                timesCooked: $0.usageCount,
-                lastCookedAt: $0.lastCookedAt,
+                lastSuggestedAt: $0.lastSuggestedAt,
                 dietaryKind: $0.dietaryKind
             )
         }
     }
 
-    /// Selects recipes and replaces the stored menu. Does **not** change cook stats.
+    /// Replaces the stored menu and saves suggestion history in the same write.
     ///
     /// - Parameters:
     ///   - recipes: Available recipes to choose from.
     ///   - days: Selected day identifiers (order normalized via ``DaySelectionStorage``).
     ///   - dietConstraints: Per-day diet filters (missing keys mean ``DayDietConstraint/any``).
-    ///   - modelContext: SwiftData context for menu writes.
+    ///   - modelContext: SwiftData context for menu writes. Rolled back on failure.
+    ///   - now: Shared timestamp for weighting and recording this generation.
+    ///   - randomValue: Random source for weighted selection.
     /// - Throws: Persistence errors from ``MenuPersistence`` or `modelContext.save()`.
     @MainActor
     static func run(
@@ -99,6 +100,7 @@ enum MenuGeneration {
         days: Set<String>,
         dietConstraints: [String: DayDietConstraint] = [:],
         modelContext: ModelContext,
+        now: Date = Date(),
         randomValue: () -> Double = { Double.random(in: 0..<1) }
     ) throws {
         let orderedDays = DaySelectionStorage.orderedDays(from: days)
@@ -106,13 +108,26 @@ enum MenuGeneration {
             DayMenuRequest(day: day, diet: dietConstraints[day] ?? .any)
         }
         let inputs = selectionInputs(from: recipes)
-        let selectedInputs = MenuGenerator.select(from: inputs, requests: requests, randomValue: randomValue)
+        let selectedInputs = MenuGenerator.select(
+            from: inputs,
+            requests: requests,
+            now: now,
+            randomValue: randomValue
+        )
         let selectedRecipes = selectedInputs.compactMap { input in
             recipes.first { $0.id == input.id }
         }
-        let menu = Menu(days: orderedDays, recipes: selectedRecipes)
+        let menu = Menu(generatedDate: now, days: orderedDays, recipes: selectedRecipes)
 
-        try MenuPersistence.replaceMenu(with: menu, in: modelContext)
+        for recipe in selectedRecipes {
+            recipe.lastSuggestedAt = now
+        }
+        do {
+            try MenuPersistence.replaceMenu(with: menu, in: modelContext)
+        } catch {
+            modelContext.rollback()
+            throw error
+        }
         UserDefaults.standard.set(
             DaySelectionStorage.encode(Set(orderedDays)),
             forKey: AppStorageKey.selectedDays.rawValue
@@ -127,10 +142,12 @@ enum MenuGeneration {
         )
     }
 
-    /// Re-rolls a single day using cook-recency weighting.
+    /// Re-rolls a single day using suggestion-recency weighting.
     ///
     /// Excludes every recipe already on the menu (including the day’s current
     /// recipe) so a re-roll always picks a different dish when one is available.
+    ///
+    /// The replacement and its suggestion timestamp are saved together.
     ///
     /// - Returns: A user-visible error message when the day cannot be filled, otherwise `nil`.
     @MainActor
@@ -140,7 +157,9 @@ enum MenuGeneration {
         on menu: Menu,
         recipes library: [Recipe],
         diet: DayDietConstraint,
-        modelContext: ModelContext
+        modelContext: ModelContext,
+        now: Date = Date(),
+        randomValue: () -> Double = { Double.random(in: 0..<1) }
     ) throws -> String? {
         guard let dayIndex = menu.days.firstIndex(of: day) else {
             return "That day isn’t on this menu."
@@ -156,7 +175,9 @@ enum MenuGeneration {
         guard let picked = MenuGenerator.selectOne(
             from: inputs,
             diet: diet,
-            excluding: excluded
+            excluding: excluded,
+            now: now,
+            randomValue: randomValue
         ) else {
             return "No other recipes fit this day’s diet filter."
         }
@@ -164,7 +185,13 @@ enum MenuGeneration {
             return "No other recipes fit this day’s diet filter."
         }
 
-        try assignRecipe(recipe, toDayIndex: dayIndex, on: menu, orderedRecipes: ordered, in: modelContext)
+        recipe.lastSuggestedAt = now
+        do {
+            try assignRecipe(recipe, toDayIndex: dayIndex, on: menu, orderedRecipes: ordered, in: modelContext)
+        } catch {
+            modelContext.rollback()
+            throw error
+        }
         return nil
     }
 

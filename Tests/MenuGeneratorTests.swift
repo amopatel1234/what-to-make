@@ -13,14 +13,13 @@ struct MenuGeneratorTests {
         count: Int,
         namePrefix: String = "Recipe",
         dietaryKind: RecipeDietaryKind = .standard,
-        lastCookedAt: Date? = nil
+        lastSuggestedAt: Date? = nil
     ) -> [RecipeSelectionInput] {
         (1...count).map {
             RecipeSelectionInput(
                 id: UUID(),
                 name: "\(namePrefix) \($0)",
-                timesCooked: 0,
-                lastCookedAt: lastCookedAt,
+                lastSuggestedAt: lastSuggestedAt,
                 dietaryKind: dietaryKind
             )
         }
@@ -29,14 +28,12 @@ struct MenuGeneratorTests {
     private func makeInput(
         name: String,
         dietaryKind: RecipeDietaryKind,
-        timesCooked: Int = 0,
-        lastCookedAt: Date? = nil
+        lastSuggestedAt: Date? = nil
     ) -> RecipeSelectionInput {
         RecipeSelectionInput(
             id: UUID(),
             name: name,
-            timesCooked: timesCooked,
-            lastCookedAt: lastCookedAt,
+            lastSuggestedAt: lastSuggestedAt,
             dietaryKind: dietaryKind
         )
     }
@@ -165,47 +162,42 @@ struct MenuGeneratorTests {
     }
 
     @Test
-    func neverCookedWeightExceedsRecentCook() {
+    func suggestionWeightsAreBoundedAndIncreaseContinuously() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        let never = MenuGenerator.cookRecencyWeight(lastCookedAt: nil, now: now)
-        let yesterday = MenuGenerator.cookRecencyWeight(
-            lastCookedAt: now.addingTimeInterval(-86_400),
-            now: now
-        )
-        #expect(never > yesterday)
-        #expect(yesterday == 1)
+        for (days, weight) in [(-1.0, 1.0), (0, 1), (3.5, 1.5), (7, 2), (14, 3), (21, 4), (3650, 4)] {
+            let suggested = now.addingTimeInterval(-days * 86_400)
+            #expect(MenuGenerator.suggestionRecencyWeight(lastSuggestedAt: suggested, now: now) == weight)
+        }
+        #expect(MenuGenerator.suggestionRecencyWeight(lastSuggestedAt: nil, now: now) == 4)
+        let invalid = Date(timeIntervalSinceReferenceDate: .nan)
+        #expect(MenuGenerator.suggestionRecencyWeight(lastSuggestedAt: invalid, now: now) == 4)
     }
 
     @Test
-    func weightedPickWithZeroRandomSelectsFirstBucket() {
+    func weightedSamplingMatchesExpectedProportions() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        let recent = makeInput(
-            name: "Recent",
-            dietaryKind: .standard,
-            lastCookedAt: now
-        )
-        let never = makeInput(
-            name: "Never",
-            dietaryKind: .standard,
-            lastCookedAt: nil
-        )
-        // Pool order: recent first (weight 1), never second (weight 3650).
-        // randomValue 0 lands in the first bucket → Recent.
-        let first = MenuGenerator.pickWeighted(
-            from: [recent, never],
-            now: now,
-            randomValue: { 0 }
-        )
-        #expect(first?.name == "Recent")
+        let recipes = [
+            makeInput(name: "Today", dietaryKind: .vegan, lastSuggestedAt: now),
+            makeInput(name: "Last week", dietaryKind: .vegan, lastSuggestedAt: now.addingTimeInterval(-7 * 86_400)),
+            makeInput(name: "Never", dietaryKind: .vegan)
+        ]
+        var counts: [UUID: Int] = [:]
+        let sampleCount = 7_000
 
-        // A value just above recent's share of total lands in Never.
-        let total = 1 + MenuGenerator.neverCookedWeight
-        let intoNever = MenuGenerator.pickWeighted(
-            from: [recent, never],
-            now: now,
-            randomValue: { (1.5) / total }
-        )
-        #expect(intoNever?.name == "Never")
+        // Sample the entire unit interval at evenly spaced midpoints.
+        for index in 0..<sampleCount {
+            let picked = MenuGenerator.selectOne(from: recipes, diet: .vegan, excluding: [], now: now) {
+                (Double(index) + 0.5) / Double(sampleCount)
+            }
+            if let picked {
+                counts[picked.id, default: 0] += 1
+            }
+        }
+
+        for (recipe, weight) in zip(recipes, [1.0, 2, 4]) {
+            let proportion = Double(counts[recipe.id, default: 0]) / Double(sampleCount)
+            #expect(abs(proportion - weight / 7) < 0.002)
+        }
     }
 
     @Test

@@ -87,9 +87,9 @@ Views (@Query + @State) → Models ← SwiftData
 User action (view)
   → validate (≥ 7 recipes, ≥ 1 day, diet pools) via MenuGeneration.validationMessage
   → map recipes → RecipeSelectionInput [Sendable snapshot]
-  → MenuGenerator.select(from:requests:) [cook-recency weighted; pure struct, no @MainActor]
+  → MenuGenerator.select(from:requests:) [suggestion-recency weighted; pure struct, no @MainActor]
   → compactMap selected inputs back to Recipe by id
-  → MenuGeneration.run → MenuPersistence.replaceMenu (cook stats unchanged)
+  → MenuGeneration.run → MenuPersistence.replaceMenu (records suggestion history)
   → @Query auto-updates view
 ```
 
@@ -126,14 +126,14 @@ Menu day swipe → MenuGeneration.rerollDay / assignRecipe / markCooked
 - Normal launches use a **persistent** `ModelContainer`. Debug UI tests explicitly opt into isolated storage; see [UI testing](ui-testing.md).
 - Menu lifecycle: **delete-before-insert** on regenerate — `MenuPersistence.replaceMenu(with:in:)` deletes all existing `Menu` records before inserting the new one.
 - Latest menu: `@Query` via `Menu.latestDescriptor()` → display `menus.first`.
-- Recipe fields: `name` (required), `notes` (optional), `usageCount` (times marked cooked), `lastCookedAt`, `thumbnailBase64`, `imageFilename`, `dietaryKindRaw` / `dietaryKind` (`standard` \| `vegetarian` \| `vegan`), `ingredients`.
+- Recipe fields: `name` (required), `notes` (optional), `usageCount` (times marked cooked), `lastCookedAt`, `lastSuggestedAt`, `thumbnailBase64`, `imageFilename`, `dietaryKindRaw` / `dietaryKind` (`standard` \| `vegetarian` \| `vegan`), `ingredients`.
 - `RecipeIngredient` fields: `name` (required), `amount` (optional `Decimal`), `unit` (optional free text, stored as entered), `sortOrder`.
 - Ingredient units are stored as-entered — no imperial/metric conversion in v1.
 - Menu fields: `generatedDate`, `days`, `recipes` (snapshot of selected recipes).
 - Canonical day identifiers: `"Mon"` … `"Sun"` (locale-independent).
 - Per-day diet constraints: ``DayDietConstraint`` (`any` / `vegetarian` / `vegan`); vegan recipes satisfy vegetarian days; restricted days are hard filters (no fallback onto a veg/vegan day).
 - Menu generation validates diet pools before select (enough vegan recipes for vegan days; enough vegetarian∪remaining vegan for veg days).
-- Menu selection weights recipes by cook recency (`lastCookedAt`; never-cooked preferred). Planning a menu does **not** change cook stats.
+- Menu selection uses bounded weights (1–4) based on `lastSuggestedAt`. Generation and day rerolls save new suggestion timestamps with the menu. Cook stats and manual assignments are independent of suggestion history.
 - Day actions on an existing menu: re-roll one day, choose a library recipe, or mark that day’s recipe cooked.
 - ``MenuGeneration/markCooked`` increments ``usageCount`` and sets ``lastCookedAt``.
 
