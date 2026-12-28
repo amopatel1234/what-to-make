@@ -44,11 +44,13 @@ struct SharedRecipeLinkTests {
         let pasta = try #require(URL(string: "https://example.com/pasta"))
         #expect(try appInbox.next() == nil)
         try extensionInbox.stage(soup)
-        let entry = try #require(appInbox.next())
+        let nextEntry = try appInbox.next()
+        let entry = try #require(nextEntry)
         try extensionInbox.stage(pasta)
         #expect(try appInbox.claim(entry) == soup)
         #expect(throws: CocoaError.self) { try appInbox.claim(entry) }
-        let remainingEntry = try #require(appInbox.next())
+        let nextRemainingEntry = try appInbox.next()
+        let remainingEntry = try #require(nextRemainingEntry)
         #expect(try appInbox.claim(remainingEntry) == pasta)
         #expect(try appInbox.next() == nil)
     }
