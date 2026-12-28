@@ -12,8 +12,12 @@ struct RecipesView: View {
     var claimSharedLink: () throws -> URL? = { nil }
     @Query(sort: \Recipe.name) private var recipes: [Recipe]
     @Environment(\.modelContext) private var modelContext
-    @State private var showAdd = false
-    @State private var sharedWebsite: URL?
+    private struct NewRecipe: Identifiable {
+        let id = UUID()
+        var website: URL? = nil
+    }
+
+    @State private var newRecipe: NewRecipe?
     @State private var selectedRecipe: Recipe?
     @State private var actionErrorMessage: String?
 
@@ -84,8 +88,7 @@ struct RecipesView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        sharedWebsite = nil
-                        showAdd = true
+                        newRecipe = NewRecipe()
                     } label: {
                         Image(systemName: "plus")
                     }
@@ -103,12 +106,12 @@ struct RecipesView: View {
                     .background(Color.fpBackground)
                 }
             }
-            .sheet(isPresented: $showAdd) {
+            .sheet(item: $newRecipe) { request in
                 AddRecipeSheetContent(
                     existingRecipe: nil,
-                    sharedWebsite: sharedWebsite,
+                    sharedWebsite: request.website,
                     modelContext: modelContext,
-                    onDismiss: { showAdd = false }
+                    onDismiss: { newRecipe = nil }
                 )
             }
             .sheet(item: $selectedRecipe) { recipe in
@@ -132,8 +135,7 @@ struct RecipesView: View {
     private func reviewSharedLink() {
         do {
             guard let website = try claimSharedLink() else { return }
-            sharedWebsite = website
-            showAdd = true
+            newRecipe = NewRecipe(website: website)
         } catch {
             actionErrorMessage = "Couldn't open the shared link. Share it again or paste it into Import from website."
         }

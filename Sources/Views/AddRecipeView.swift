@@ -16,9 +16,13 @@ struct AddRecipeView: View {
     /// Cached on appear so body does not re-query model availability every render.
     @State private var appleIntelligence: AppleIntelligenceAvailability
     @State private var showImagePlayground = false
-    @State private var showingWebsiteImport = false
+    private struct WebsiteImport: Identifiable {
+        let id = UUID()
+        var address = ""
+    }
+
+    @State private var websiteImport: WebsiteImport?
     @State private var openedSharedWebsite = false
-    @State private var websiteImportAddress = ""
     @State private var confirmingWebsiteOverwrite = false
     @Environment(\.supportsImagePlayground) private var supportsImagePlayground
 
@@ -92,7 +96,7 @@ struct AddRecipeView: View {
                         if coordinator.formHasContentWorthConfirming || coordinator.sourceURL != nil {
                             confirmingWebsiteOverwrite = true
                         } else {
-                            showingWebsiteImport = true
+                            websiteImport = WebsiteImport()
                         }
                     } label: {
                         Label("Import from website", systemImage: "link")
@@ -371,17 +375,16 @@ struct AddRecipeView: View {
         .task {
             guard let sharedWebsite, !openedSharedWebsite else { return }
             openedSharedWebsite = true
-            websiteImportAddress = sharedWebsite.absoluteString
-            showingWebsiteImport = true
+            websiteImport = WebsiteImport(address: sharedWebsite.absoluteString)
         }
-        .sheet(isPresented: $showingWebsiteImport, onDismiss: { websiteImportAddress = "" }) {
-            WebsiteImportView(initialAddress: websiteImportAddress) { draft, sourceURL in
+        .sheet(item: $websiteImport) { request in
+            WebsiteImportView(initialAddress: request.address) { draft, sourceURL in
                 coordinator.applyWebsiteDraft(draft, sourceURL: sourceURL)
-                showingWebsiteImport = false
+                websiteImport = nil
             }
         }
         .confirmationDialog("Replace recipe fields?", isPresented: $confirmingWebsiteOverwrite) {
-            Button("Continue to import") { showingWebsiteImport = true }
+            Button("Continue to import") { websiteImport = WebsiteImport() }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Choosing a website recipe replaces the name, notes, diet, and ingredients in this draft.")
