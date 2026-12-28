@@ -77,6 +77,32 @@ struct SharedRecipeInbox {
         return nil
     }
 
+    struct SavedRecipe: Codable {
+        let draft: WebsiteRecipeDraft
+        let sourceURL: URL
+    }
+
+    func stageRecipe(_ draft: WebsiteRecipeDraft, sourceURL: URL) throws {
+        guard let website = SharedRecipeLink.from(url: sourceURL) else {
+            throw WebsiteRecipeError.invalidURL
+        }
+        let payload = try JSONEncoder().encode(SavedRecipe(draft: draft, sourceURL: website))
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try payload.write(to: directory.appending(path: UUID().uuidString + ".recipe"), options: .atomic)
+    }
+
+    func savedRecipeFiles() throws -> [URL] {
+        do {
+            return try FileManager.default.contentsOfDirectory(
+                at: directory, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]
+            ).filter {
+                $0.pathExtension == "recipe" && UUID(uuidString: $0.deletingPathExtension().lastPathComponent) != nil
+            }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
+            return []
+        }
+    }
+
     /// Removes only the selected entry. A second app scene cannot claim it again.
     func claim(_ entry: Entry) throws -> URL {
         try FileManager.default.removeItem(at: entry.file)

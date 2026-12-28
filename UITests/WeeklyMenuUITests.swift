@@ -206,3 +206,46 @@ extension WeeklyMenuUITests {
         XCTAssertFalse(app.staticTexts["recipeName_Website Tomato Soup"].exists)
     }
 }
+
+extension WeeklyMenuUITests {
+    func testSafariRecipeCanBeReviewedAndSaved() {
+        continueAfterFailure = false
+        let app = launchSafariImport()
+        defer { app.terminate() }
+
+        let name = app.textFields["safariRecipeName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        XCTAssertEqual(name.value as? String, "Safari Tomato Soup")
+        captureScreenshot("shared-recipe-safari-review", of: app)
+
+        let save = app.buttons["saveSafariRecipe"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.tap()
+        let recipe = app.staticTexts["recipeName_Safari Tomato Soup"]
+        XCTAssertTrue(recipe.waitForExistence(timeout: 8))
+        captureScreenshot("shared-recipe-safari-saved", of: app)
+    }
+
+    func testSafariRecipeCancelDoesNotSave() {
+        continueAfterFailure = false
+        let app = launchSafariImport()
+        defer { app.terminate() }
+
+        XCTAssertTrue(app.textFields["safariRecipeName"].waitForExistence(timeout: 10))
+        app.buttons["cancelSafariRecipeImport"].tap()
+        let recipes = app.tabBars.buttons["Recipes"]
+        XCTAssertTrue(recipes.waitForExistence(timeout: 8))
+        recipes.tap()
+        XCTAssertTrue(app.buttons["addRecipeButton"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["recipeName_Safari Tomato Soup"].exists)
+    }
+
+    private func launchSafariImport() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-ui-tests-seeded", "-ui-tests-safari-import", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        app.launch()
+        return app
+    }
+}

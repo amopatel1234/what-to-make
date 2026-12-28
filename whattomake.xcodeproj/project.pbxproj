@@ -21,6 +21,13 @@ A10000000000000000000008 = {isa = XCBuildConfiguration; name = Debug; buildSetti
 A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSettings = {GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 27.0; PRODUCT_BUNDLE_IDENTIFIER = amishpatel.whattomakeUITests; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = whattomake; }; };
 
 /* Begin PBXBuildFile section */
+		FA7000000000000000000020 /* WebsiteRecipeDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79D94C5749A5C1D6DE03D9D7;};
+		FA7000000000000000000021 /* WebsiteRecipeParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15B1CE45318CBA60D01F2576;};
+		FA7000000000000000000022 /* WebsiteJSONLDScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40A606D3A85ABDC67A403E1F;};
+		FA7000000000000000000023 /* WebsiteHTMLFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 964B11414B412A2D7B4FC53D;};
+		FA7000000000000000000024 /* RecipeDietaryKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C0A00602E66005000000001;};
+		FA7000000000000000000026 /* ShareRecipeImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA7000000000000000000025;};
+		FA7000000000000000000027 /* ShareRecipeImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA7000000000000000000025;};
 		FA7000000000000000000010 = {isa = PBXBuildFile; fileRef = FA7000000000000000000009;};
 		FA7000000000000000000011 = {isa = PBXBuildFile; fileRef = FA700000000000000000000A;};
 		FA7000000000000000000012 = {isa = PBXBuildFile; fileRef = FA700000000000000000000A;};
@@ -132,6 +139,7 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		FA7000000000000000000025 /* ShareRecipeImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareRecipeImportView.swift; sourceTree = "<group>";};
 		FA7000000000000000000008 = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; includeInIndex = 0; path = RecipeShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR;};
 		FA7000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>";};
 		FA700000000000000000000A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedRecipeLink.swift; sourceTree = "<group>";};
@@ -412,6 +420,7 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 				3BAD92992E4939D3009DCBAE /* RecipesListView.swift */,
 				3BAD92982E4939C8009DCBAE /* AddRecipeView.swift */,
 				3C0A008E2E6B00B000000003 /* RecipeImagePlaygroundPresenter.swift */,
+				FA7000000000000000000025 /* ShareRecipeImportView.swift */,
 				3C1A00112E61D00100000001 /* RootTabsView.swift */,
 			);
 			path = Views;
@@ -561,13 +570,14 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 		FA7000000000000000000003 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (FA7000000000000000000010, FA7000000000000000000012, FA7000000000000000000015, FA7000000000000000000014);
+			files = (FA7000000000000000000010, FA7000000000000000000012, FA7000000000000000000015, FA7000000000000000000014, FA7000000000000000000020, FA7000000000000000000021, FA7000000000000000000022, FA7000000000000000000023, FA7000000000000000000024, FA7000000000000000000027);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		3B5E9E702AE07F9B00293473 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FA7000000000000000000026 /* ShareRecipeImportView.swift in Sources */,
 				3C1A00122E61D00100000001 /* RootTabsView.swift in Sources */,
 				3C1A00222E61E00100000002 /* GenerateMenuCoordinator.swift in Sources */,
 				3BAD929C2E493AA6009DCBAE /* GenerateMenuView.swift in Sources */,

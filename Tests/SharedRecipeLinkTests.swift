@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 import UIKit
 @testable import ForkPlan
@@ -54,4 +55,30 @@ struct SharedRecipeLinkTests {
         #expect(try appInbox.claim(remainingEntry) == pasta)
         #expect(try appInbox.next() == nil)
     }
+
+    @Test func savedSharePersistsOnceWithOriginalSource() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let inbox = SharedRecipeInbox(directory: directory)
+        let container = try ForkPlanModelContainer.makeInMemory()
+        let source = try #require(URL(string: "https://example.com/soup"))
+        let draft = WebsiteRecipeDraft(
+            name: "Edited soup", description: "Serve warm.", ingredientLines: ["2 cups tomatoes"],
+            dietaryKind: .vegan, imageURL: nil
+        )
+        try inbox.stageRecipe(draft, sourceURL: source)
+        try inbox.stageRecipe(draft, sourceURL: source)
+
+        #expect(AddRecipeCoordinator.importSavedShares(from: inbox, in: container))
+        #expect(try inbox.savedRecipeFiles().isEmpty)
+        #expect(!AddRecipeCoordinator.importSavedShares(from: inbox, in: container))
+        let recipes = try container.mainContext.fetch(FetchDescriptor<Recipe>())
+        #expect(recipes.count == 1)
+        let recipe = try #require(recipes.first)
+        #expect(recipe.name == "Edited soup")
+        #expect(recipe.sourceURLString == source.absoluteString)
+        #expect(recipe.dietaryKind == .vegan)
+        #expect(recipe.ingredients.map(\.name) == ["tomatoes"])
+    }
+
 }

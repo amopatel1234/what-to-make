@@ -152,6 +152,34 @@ final class AddRecipeCoordinator {
         self.sourceURL = sourceURL
     }
 
+    /// Imports recipes saved from Safari. Retain each file until the library save succeeds.
+    static func importSavedShares(from inbox: SharedRecipeInbox, in container: ModelContainer) -> Bool {
+        guard let files = try? inbox.savedRecipeFiles(), !files.isEmpty else { return false }
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        var imported = false
+        for file in files {
+            guard let data = try? Data(contentsOf: file),
+                  let saved = try? JSONDecoder().decode(SharedRecipeInbox.SavedRecipe.self, from: data)
+            else { continue }
+
+            let source = saved.sourceURL.absoluteString
+            let duplicates = FetchDescriptor<Recipe>(predicate: #Predicate { $0.sourceURLString == source })
+            guard let existing = try? context.fetchCount(duplicates) else { continue }
+            if existing == 0 {
+                let coordinator = AddRecipeCoordinator()
+                coordinator.applyWebsiteDraft(saved.draft, sourceURL: saved.sourceURL)
+                guard coordinator.save(existingRecipe: nil, in: context) else {
+                    context.rollback()
+                    continue
+                }
+                imported = true
+            }
+            try? FileManager.default.removeItem(at: file)
+        }
+        return imported
+    }
+
     /// Appends one accepted suggestion into the ingredient list and removes it from the pending list.
     func acceptIngredientSuggestion(_ suggestion: RecipeIngredientSuggestion) {
         let draft = RecipePasteIngredientDraft(

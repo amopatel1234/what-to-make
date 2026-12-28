@@ -6,7 +6,7 @@
 import Foundation
 
 /// Portable, reviewable website metadata. Never a persisted recipe or an AI result.
-struct WebsiteRecipeDraft: Equatable, Hashable, Sendable {
+struct WebsiteRecipeDraft: Codable, Equatable, Hashable, Sendable {
     var name: String
     var description: String?
     var ingredientLines: [String]

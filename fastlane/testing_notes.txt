@@ -1,1 +1,1 @@
-Share a recipe page from Safari to What to Make, then open ForkPlan to review and save the queued link. Repeat and cancel the review to confirm no recipe is added.
+Share a recipe from Safari, edit and save it directly in the share sheet, then check Recipes in ForkPlan. Repeat with a different recipe and cancel to confirm it is not added.

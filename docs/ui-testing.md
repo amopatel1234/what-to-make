@@ -38,17 +38,16 @@ profile after assigning both App IDs to the group.
 
 1. With ForkPlan installed on an iOS 27 iPhone, open a recipe webpage with structured
    recipe metadata in Safari. Tap Share and select **What to Make** (look under **More** if needed).
-2. Verify the extension shows the page URL. Tap **Queue recipe link**, then **Done**.
-   Open ForkPlan and select **Review shared link** in Recipes. Verify the URL is filled in.
-3. Tap **Find recipe**, check the imported draft and original source, then save.
-   Confirm the recipe appears in Recipes.
-4. Repeat, choosing **Cancel** in the extension. Confirm no new link appears in ForkPlan.
-   Share again, queue the link, then cancel the recipe draft after finding it.
-   Confirm the link is cleared and no extra recipe was saved.
-5. Share text containing a full website URL from a host that shares plain text and
-   confirm the link is offered for review. Share text without a URL and confirm the
-   extension explains the problem without queuing anything.
+2. Verify the sheet starts finding the recipe and shows the title, notes, ingredients
+   and source URL. Edit the name and tap **Save**. Confirm you return to Safari.
+3. Open ForkPlan and confirm the edited recipe is listed in Recipes with its original
+   source. Share the same link again and verify it does not create a duplicate.
+4. Repeat with another recipe, cancel the import, and confirm no recipe was added.
+5. Share text containing a public recipe URL and verify the same review opens. Share
+   text without a URL and a page without recipe metadata to check the error messages.
 
-The simulator test seeds a pending link through the same inbox writer and checks the
-main-app review and cancellation flow. The signed iPhone walkthrough covers Safari
-registration and the App Group boundary.
+The simulator hosts the same SwiftUI import view with a deterministic website fixture
+and a temporary inbox. It checks saving to the app library and cancelling without a
+save. Download `shared-recipe-import` and inspect `shared-recipe-safari-review.png`
+and `shared-recipe-safari-saved.png`. The signed walkthrough covers Safari hosting,
+live extraction, and the App Group handoff.
