@@ -20,6 +20,12 @@ struct WeeklyMenuApp: App {
     private let modelContainer: ModelContainer
     private let defaults: UserDefaults
     private let sharedRecipeInbox: SharedRecipeInbox?
+#if DEBUG
+    @State private var finishedSafariImportTest = false
+    private static var isSafariImportUITest: Bool {
+        isUITesting && ProcessInfo.processInfo.arguments.contains("-ui-tests-safari-import")
+    }
+#endif
 
     /// Explicit opt-in; Release builds always use production storage and randomness.
     static var isUITesting: Bool {
@@ -80,6 +86,9 @@ struct WeeklyMenuApp: App {
     private static func makeSharedRecipeInbox() -> SharedRecipeInbox? {
         if Self.isUITesting {
 #if DEBUG
+            if Self.isSafariImportUITest {
+                return SharedRecipeInbox(directory: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString))
+            }
             guard ProcessInfo.processInfo.arguments.contains("-ui-tests-shared-recipe"),
                   let website = URL(string: "https://example.com/test-recipe?source=share")
             else { return nil }
@@ -109,7 +118,7 @@ struct WeeklyMenuApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootTabsView(sharedRecipeInbox: sharedRecipeInbox)
+            rootView
                 .fpAppTheme()
                 .defaultAppStorage(defaults)
                 .transformEnvironment(\.menuReferenceDate) { referenceDate in
@@ -120,5 +129,36 @@ struct WeeklyMenuApp: App {
         }
         .modelContainer(modelContainer)
     }
+
+    @ViewBuilder
+    private var rootView: some View {
+#if DEBUG
+        if Self.isSafariImportUITest && !finishedSafariImportTest {
+            ShareRecipeImportView(
+                inbox: sharedRecipeInbox,
+                resolveWebsite: { URL(string: "https://example.com/safari-soup") },
+                extract: { url in
+                    try WebsiteRecipeParser.parse(
+                        html: """
+                        <script type="application/ld+json">
+                        {"@type":"Recipe","name":"Safari Tomato Soup","description":"A quick tomato soup.",
+                         "recipeIngredient":["2 cups tomatoes", "1 tsp sea salt"]}
+                        </script>
+                        """,
+                        sourceURL: url,
+                        resolvedURL: url
+                    )
+                },
+                onSave: { finishedSafariImportTest = true },
+                onCancel: { finishedSafariImportTest = true }
+            )
+        } else {
+            RootTabsView(sharedRecipeInbox: sharedRecipeInbox)
+        }
+#else
+        RootTabsView(sharedRecipeInbox: sharedRecipeInbox)
+#endif
+    }
+
 }
 

@@ -11,6 +11,7 @@ struct RootTabsView: View {
 
     let sharedRecipeInbox: SharedRecipeInbox?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var modelContext
     @State private var selectedTab = 0
     @State private var sharedLink: SharedRecipeInbox.Entry?
 
@@ -36,6 +37,10 @@ struct RootTabsView: View {
         }
         .onChange(of: scenePhase, initial: true) {
             guard scenePhase == .active else { return }
+            if let sharedRecipeInbox,
+               AddRecipeCoordinator.importSavedShares(from: sharedRecipeInbox, in: modelContext.container) {
+                selectedTab = 1
+            }
             let previousLink = sharedLink
             refreshSharedLink()
             if let sharedLink, sharedLink != previousLink {
