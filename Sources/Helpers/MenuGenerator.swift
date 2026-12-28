@@ -11,10 +11,8 @@ import Foundation
 struct RecipeSelectionInput: Sendable, Equatable {
     let id: UUID
     let name: String
-    /// Times the user has marked this recipe as cooked.
-    let timesCooked: Int
-    /// When the user last marked this recipe as cooked, if ever.
-    let lastCookedAt: Date?
+    /// When this recipe was last randomly suggested, if ever.
+    let lastSuggestedAt: Date?
     let dietaryKind: RecipeDietaryKind
 }
 
@@ -24,16 +22,13 @@ struct DayMenuRequest: Sendable, Equatable {
     let diet: DayDietConstraint
 }
 
-/// Pure menu selection logic — diet-aware pools with cook-recency weighting, no duplicates.
+/// Pure menu selection logic — diet-aware pools with suggestion-recency weighting, no duplicates.
 struct MenuGenerator {
-    /// Weight for recipes never marked cooked (high → more likely to be picked).
-    static let neverCookedWeight: Double = 3_650
-
     /// Selects one recipe per day, preferring stricter diet pools first.
     ///
     /// Assignment order is vegan → vegetarian → any so restricted days are not
     /// starved by unconstrained picks. Within each day, eligible remaining recipes
-    /// are weighted by cook recency (never / longer-ago cooked preferred) and one
+    /// are weighted by suggestion recency (never / longer-ago suggested preferred) and one
     /// is taken. Results are returned in `requests` order.
     ///
     /// - Parameters:
@@ -103,12 +98,13 @@ struct MenuGenerator {
         return pickWeighted(from: pool, now: now, randomValue: randomValue)
     }
 
-    /// Higher weight → more likely. Never-cooked recipes get ``neverCookedWeight``;
-    /// otherwise weight is days since last cooked (minimum 1).
-    static func cookRecencyWeight(lastCookedAt: Date?, now: Date) -> Double {
-        guard let lastCookedAt else { return neverCookedWeight }
-        let days = now.timeIntervalSince(lastCookedAt) / 86_400
-        return max(1, days)
+    /// Weights increase linearly from 1 to 4 over 21 days. Missing or invalid
+    /// history gets the maximum weight, and future dates are treated as recent.
+    static func suggestionRecencyWeight(lastSuggestedAt: Date?, now: Date) -> Double {
+        guard let lastSuggestedAt else { return 4 }
+        let days = now.timeIntervalSince(lastSuggestedAt) / 86_400
+        guard !days.isNaN else { return 4 }
+        return 1 + min(max(days, 0), 21) / 7
     }
 
     /// Weighted pick from `pool`. `randomValue` must be in `0..<1` (values outside are clamped).
@@ -120,9 +116,8 @@ struct MenuGenerator {
         guard !pool.isEmpty else { return nil }
         if pool.count == 1 { return pool[0] }
 
-        let weights = pool.map { cookRecencyWeight(lastCookedAt: $0.lastCookedAt, now: now) }
+        let weights = pool.map { suggestionRecencyWeight(lastSuggestedAt: $0.lastSuggestedAt, now: now) }
         let total = weights.reduce(0, +)
-        guard total > 0 else { return pool[0] }
 
         let clamped = min(max(randomValue(), 0), 0.999_999_999)
         var cursor = clamped * total

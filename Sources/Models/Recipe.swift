@@ -15,7 +15,8 @@ import SwiftData
 /// - ``name``: Required display name.
 /// - ``notes``: Optional free-form notes.
 /// - ``usageCount``: Times the user has marked this recipe as cooked.
-/// - ``lastCookedAt``: When the user last marked this recipe as cooked (drives menu weighting).
+/// - ``lastCookedAt``: When the user last marked this recipe as cooked.
+/// - ``lastSuggestedAt``: When generation or a day reroll last suggested this recipe.
 /// - ``thumbnailBase64``: Optional Base64 JPEG thumbnail for fast list rendering.
 /// - ``imageFilename``: Optional filename of the original image on disk (via ``ImageStore``).
 /// - ``dietaryKindRaw``: Stored raw value for ``RecipeDietaryKind``.
@@ -42,6 +43,9 @@ final class Recipe {
     /// Inline default required so lightweight migration can load stores created before
     /// this attribute existed.
     var lastCookedAt: Date? = nil
+
+    /// Optional so existing stores can migrate with no suggestion history.
+    var lastSuggestedAt: Date? = nil
 
     // NEW: tiny, sync-friendly image data
     /// Base64-encoded JPEG thumbnail (~300–600 px) used for lightweight previews.

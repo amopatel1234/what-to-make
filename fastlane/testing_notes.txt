@@ -1,1 +1,1 @@
-Share a recipe from Safari, edit and save it directly in the share sheet, then check Recipes in ForkPlan. Repeat with a different recipe and cancel to confirm it is not added.
+Generate and regenerate a weekly menu, then reroll a day to check that recent picks appear less often and each day still respects its diet filter.
