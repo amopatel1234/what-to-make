@@ -22,10 +22,12 @@ struct ShareRecipeImportView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Group {
                 switch phase {
                 case .loading:
-                    ProgressView(website == nil ? "Reading shared link…" : "Finding recipe…") }
+                    Form {
+                        ProgressView(website == nil ? "Reading shared link…" : "Finding recipe…")
+                    }
                 case .choose(let result):
                     Form {
                         Section("Choose a recipe") {
