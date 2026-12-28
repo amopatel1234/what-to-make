@@ -91,24 +91,44 @@ enum SharedRecipeItems {
         let providers = items.flatMap { $0.attachments ?? [] }
         for provider in providers where provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
             guard !Task.isCancelled else { return nil }
-            let url: URL? = await withCheckedContinuation { continuation in
-                provider.loadItem(forTypeIdentifier: UTType.url.identifier, options: nil) { @Sendable object, _ in
-                    continuation.resume(returning: object as? URL)
-                }
-            }
+            let url = await loadURL(from: provider)
             if let url, let website = SharedRecipeLink.from(url: url) { return website }
         }
         for provider in providers where provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
             guard !Task.isCancelled else { return nil }
-            let text: String? = await withCheckedContinuation { continuation in
-                provider.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { @Sendable object, _ in
-                    continuation.resume(returning: object as? String)
-                }
-            }
+            let text = await loadText(from: provider)
             if let text, let website = SharedRecipeLink.from(text: text) { return website }
         }
         return items.lazy.compactMap { item in
             item.attributedContentText.flatMap { SharedRecipeLink.from(text: $0.string) }
         }.first
+    }
+
+    private static func loadURL(from provider: NSItemProvider) async -> URL? {
+        await withCheckedContinuation { continuation in
+            if provider.canLoadObject(ofClass: NSURL.self) {
+                _ = provider.loadObject(ofClass: NSURL.self) { @Sendable object, _ in
+                    continuation.resume(returning: object as? URL)
+                }
+            } else {
+                provider.loadItem(forTypeIdentifier: UTType.url.identifier, options: nil) { @Sendable object, _ in
+                    continuation.resume(returning: object as? URL)
+                }
+            }
+        }
+    }
+
+    private static func loadText(from provider: NSItemProvider) async -> String? {
+        await withCheckedContinuation { continuation in
+            if provider.canLoadObject(ofClass: NSString.self) {
+                _ = provider.loadObject(ofClass: NSString.self) { @Sendable object, _ in
+                    continuation.resume(returning: object as? String)
+                }
+            } else {
+                provider.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { @Sendable object, _ in
+                    continuation.resume(returning: object as? String)
+                }
+            }
+        }
     }
 }
