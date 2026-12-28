@@ -21,6 +21,14 @@ A10000000000000000000008 = {isa = XCBuildConfiguration; name = Debug; buildSetti
 A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSettings = {GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 27.0; PRODUCT_BUNDLE_IDENTIFIER = amishpatel.whattomakeUITests; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = whattomake; }; };
 
 /* Begin PBXBuildFile section */
+		FA7000000000000000000010 = {isa = PBXBuildFile; fileRef = FA7000000000000000000009;};
+		FA7000000000000000000011 = {isa = PBXBuildFile; fileRef = FA700000000000000000000A;};
+		FA7000000000000000000012 = {isa = PBXBuildFile; fileRef = FA700000000000000000000A;};
+		FA7000000000000000000013 = {isa = PBXBuildFile; fileRef = FA700000000000000000000B;};
+		FA7000000000000000000014 = {isa = PBXBuildFile; fileRef = FA700000000000000000000B;};
+		FA7000000000000000000015 = {isa = PBXBuildFile; fileRef = D83C5862D63B283862A82625;};
+		FA7000000000000000000016 = {isa = PBXBuildFile; fileRef = FA700000000000000000000C;};
+		FA7000000000000000000017 = {isa = PBXBuildFile; fileRef = FA7000000000000000000008; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); };};
 		A10000000000000000000013 /* XCTestCase+Screenshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000014; };
 		3B47D6022E4E3BE000E22A4B /* ImageCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B47D6012E4E3BE000E22A4B /* ImageCodec.swift */; };
 		3B5E9E7E2AE07F9D00293473 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3B5E9E7D2AE07F9D00293473 /* Assets.xcassets */; };
@@ -101,6 +109,7 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		FA7000000000000000000007 = {isa = PBXContainerItemProxy; containerPortal = 3B5E9E6C2AE07F9B00293473; proxyType = 1; remoteGlobalIDString = FA7000000000000000000001; remoteInfo = RecipeShareExtension;};
 		3B5E9E892AE07F9D00293473 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 3B5E9E6C2AE07F9B00293473 /* Project object */;
@@ -110,7 +119,26 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		FA7000000000000000000005 = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (FA7000000000000000000017);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		FA7000000000000000000008 = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; includeInIndex = 0; path = RecipeShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR;};
+		FA7000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>";};
+		FA700000000000000000000A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedRecipeLink.swift; sourceTree = "<group>";};
+		FA700000000000000000000B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebsiteRecipeError.swift; sourceTree = "<group>";};
+		FA700000000000000000000C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedRecipeLinkTests.swift; sourceTree = "<group>";};
+		FA700000000000000000000D = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>";};
+		FA700000000000000000000E = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>";};
 		A10000000000000000000014 /* XCTestCase+Screenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UITests/XCTestCase+Screenshot.swift"; sourceTree = SOURCE_ROOT; };
 		3B47D6012E4E3BE000E22A4B /* ImageCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCodec.swift; sourceTree = "<group>"; };
 		3B5E9E742AE07F9B00293473 /* ForkPlan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ForkPlan.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -194,6 +222,7 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		FA7000000000000000000004 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
 		3B5E9E712AE07F9B00293473 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -212,10 +241,12 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		FA700000000000000000000F = {isa = PBXGroup; children = (FA7000000000000000000009, FA700000000000000000000D, FA700000000000000000000E); path = ShareExtension; sourceTree = "<group>";};
 		3B5E9E6B2AE07F9B00293473 = {
 			isa = PBXGroup;
 			children = (
 				3B5E9E762AE07F9B00293473 /* Sources */,
+				FA700000000000000000000F /* ShareExtension */,
                 A10000000000000000000012,
 				A10000000000000000000014 /* XCTestCase+Screenshot.swift */,
 				3B5E9EA52AE0850A00293473 /* Supporting Files */,
@@ -229,6 +260,7 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 			isa = PBXGroup;
 			children = (
 				3B5E9E742AE07F9B00293473 /* ForkPlan.app */,
+				FA7000000000000000000008 /* RecipeShareExtension.appex */,
 				3B5E9E882AE07F9D00293473 /* whattomakeTests.xctest */,
                 A10000000000000000000007,
 			);
@@ -261,6 +293,7 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 			children = (
 				8F08ACE496A193CB97648004 /* WebsiteRecipeParserTests.swift */,
 				8FE1E97F2BABD7D02C98975D /* WebsiteURLPolicyTests.swift */,
+				FA700000000000000000000C /* SharedRecipeLinkTests.swift */,
 				3C291F3EC304158FAB26C6C4 /* WebsiteHTMLFetcherTests.swift */,
 				3C0A00222E60E00600000003 /* DaySelectionStorageTests.swift */,
 				3C0A00642E66005000000005 /* DayDietConstraintTests.swift */,
@@ -335,6 +368,8 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 				40A606D3A85ABDC67A403E1F /* WebsiteJSONLDScanner.swift */,
 				15B1CE45318CBA60D01F2576 /* WebsiteRecipeParser.swift */,
 				D83C5862D63B283862A82625 /* WebsiteURLPolicy.swift */,
+				FA700000000000000000000A /* SharedRecipeLink.swift */,
+				FA700000000000000000000B /* WebsiteRecipeError.swift */,
 				964B11414B412A2D7B4FC53D /* WebsiteHTMLFetcher.swift */,
 				3C0A00182E60D00500000001 /* AppStorageKey.swift */,
 				3C0A00192E60D00500000002 /* DaySelectionStorage.swift */,
@@ -408,6 +443,17 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		FA7000000000000000000001 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FA7000000000000000000002;
+			buildPhases = (FA7000000000000000000003, FA7000000000000000000004);
+			buildRules = ();
+			dependencies = ();
+			name = RecipeShareExtension;
+			productName = RecipeShareExtension;
+			productReference = FA7000000000000000000008;
+			productType = "com.apple.product-type.app-extension";
+		};
 		3B5E9E732AE07F9B00293473 /* whattomake */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 3B5E9E9C2AE07F9D00293473 /* Build configuration list for PBXNativeTarget "whattomake" */;
@@ -415,10 +461,12 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 				3B5E9E702AE07F9B00293473 /* Sources */,
 				3B5E9E712AE07F9B00293473 /* Frameworks */,
 				3B5E9E722AE07F9B00293473 /* Resources */,
+				FA7000000000000000000005 /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				FA7000000000000000000006 /* RecipeShareExtension */,
 			);
 			name = whattomake;
 			productName = whattomake;
@@ -481,6 +529,7 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				FA7000000000000000000001 /* RecipeShareExtension */,
                 A10000000000000000000001,
 				3B5E9E732AE07F9B00293473 /* whattomake */,
 				3B5E9E872AE07F9D00293473 /* whattomakeTests */,
@@ -509,6 +558,12 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		FA7000000000000000000003 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (FA7000000000000000000010, FA7000000000000000000012, FA7000000000000000000015, FA7000000000000000000014);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		3B5E9E702AE07F9B00293473 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -553,6 +608,8 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 				212A0286E109C89E8D012385 /* WebsiteJSONLDScanner.swift in Sources */,
 				178D9C98DFE7154E785837BC /* WebsiteRecipeParser.swift in Sources */,
 				789A20521D89727CA2C246E8 /* WebsiteURLPolicy.swift in Sources */,
+				FA7000000000000000000011 /* SharedRecipeLink.swift in Sources */,
+				FA7000000000000000000013 /* WebsiteRecipeError.swift in Sources */,
 				AA2844F6E5CCB4DA8EC44647 /* WebsiteHTMLFetcher.swift in Sources */,
 				3C0A00852E69008000000002 /* RecipeIngredientSuggestion.swift in Sources */,
 				3BAFB0C52E537D72001B185B /* Layout.swift in Sources */,
@@ -580,6 +637,7 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 				3C0A00832E68007000000004 /* RecipePasteExtractionTests.swift in Sources */,
 				69F52A7DBAD18346A07CCDC1 /* WebsiteRecipeParserTests.swift in Sources */,
 				49F663CDFC19F409741D6B38 /* WebsiteURLPolicyTests.swift in Sources */,
+				FA7000000000000000000016 /* SharedRecipeLinkTests.swift in Sources */,
 				01F9223C25AD24A37D771FE9 /* WebsiteHTMLFetcherTests.swift in Sources */,
 				3C0A00872E69008000000004 /* RecipeIngredientSuggestionTests.swift in Sources */,
 				3C0A008B2E6A009000000004 /* RecipeIngredientNormalizationTests.swift in Sources */,
@@ -598,6 +656,7 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		FA7000000000000000000006 = {isa = PBXTargetDependency; target = FA7000000000000000000001; targetProxy = FA7000000000000000000007;};
 		3B5E9E8A2AE07F9D00293473 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 3B5E9E732AE07F9B00293473 /* whattomake */;
@@ -606,6 +665,56 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		FA7000000000000000000018 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = amishpatel.whattomake.RecipeShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		FA7000000000000000000019 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = amishpatel.whattomake.RecipeShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 		3B5E9E9A2AE07F9D00293473 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -844,6 +953,7 @@ A10000000000000000000009 = {isa = XCBuildConfiguration; name = Release; buildSet
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		FA7000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (FA7000000000000000000018, FA7000000000000000000019); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
 		3B5E9E6F2AE07F9B00293473 /* Build configuration list for PBXProject "whattomake" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

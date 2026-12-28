@@ -19,11 +19,13 @@ enum ForkPlanModelContainer {
     /// Lazily created so SwiftUI previews that never touch intents avoid opening
     /// the on-disk store unless needed.
     static let shared: ModelContainer = {
+        // Keep the pre-extension store in the app’s private container.
         do {
             return try ModelContainer(
                 for: Recipe.self,
                 Menu.self,
-                RecipeIngredient.self
+                RecipeIngredient.self,
+                configurations: ModelConfiguration(groupContainer: .none)
             )
         } catch {
             fatalError("Failed to create ForkPlan ModelContainer: \(error)")
